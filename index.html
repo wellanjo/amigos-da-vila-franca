@@ -77,6 +77,16 @@
   <a class="skip" href="#main">Pular para o conteúdo</a>
 
   <!-- ================= TELA DE ENTRADA ================= -->
+  <!-- Janela "Nova versão do app" (só no app Android instalado pela Play Store) -->
+  <dialog id="dlg-atualizar" class="dlg" aria-labelledby="dlg-atu-tit">
+    <h2 id="dlg-atu-tit" tabindex="-1" autofocus>Nova versão disponível 🎉</h2>
+    <p>Tem uma atualização do <strong>Amigos da Vila Franca</strong> com melhorias e correções. Leva menos de um minuto.</p>
+    <div class="dlg-botoes">
+      <button class="btn btn-outline" type="button" id="atu-depois">Agora não</button>
+      <button class="btn btn-primary" type="button" id="atu-agora">Atualizar</button>
+    </div>
+  </dialog>
+
   <!-- Janela "Denunciar publicação" -->
   <dialog id="dlg-denuncia" class="dlg" aria-labelledby="dlg-den-tit">
     <form id="form-denuncia" method="dialog" novalidate>

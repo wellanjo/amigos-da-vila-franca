@@ -289,7 +289,44 @@
     else b.hidden = true;
     await recarregar();
     rotear();
+    verificarAtualizacao();
   }
+
+  // ---------- aviso de nova versão (app Android da Play Store) ----------
+  // Usa as "atualizações no app" do Google Play (plugin @capawesome/capacitor-app-update).
+  // No site não faz nada: o site já se atualiza sozinho.
+  // Pergunta no máximo uma vez por dia, para não incomodar.
+  let atualizacaoPerguntada = false;
+  async function verificarAtualizacao() {
+    const C = window.Capacitor;
+    if (atualizacaoPerguntada || !C || !C.isNativePlatform || !C.isNativePlatform()) return;
+    const AU = (C.Plugins && C.Plugins.AppUpdate) || (C.registerPlugin ? C.registerPlugin("AppUpdate") : null);
+    if (!AU) return;
+    atualizacaoPerguntada = true;
+    try {
+      const info = await AU.getAppUpdateInfo();
+      // 3 = atualização já começou (a pessoa saiu no meio): continua de onde parou
+      if (info.updateAvailability === 3) { await AU.performImmediateUpdate(); return; }
+      if (info.updateAvailability !== 2) return; // 2 = tem versão nova na Play Store
+      const hoje = new Date().toISOString().slice(0, 10);
+      if (store.get("atualizacaoPerguntadaEm", "") === hoje) return;
+      store.set("atualizacaoPerguntadaEm", hoje);
+      const dlg = $("#dlg-atualizar");
+      $("#atu-depois").onclick = () => dlg.close();
+      $("#atu-agora").onclick = async () => {
+        dlg.close();
+        try {
+          if (info.immediateUpdateAllowed) await AU.performImmediateUpdate(); // tela do Google; o app reinicia sozinho
+          else await AU.openAppStore();                                      // senão, abre a página do app na Play Store
+        } catch (e) { try { await AU.openAppStore(); } catch (e2) {} }
+      };
+      dlg.showModal();
+    } catch (e) { /* sem internet ou app instalado fora da Play Store: ignora */ }
+  }
+  // Ao voltar para o app depois de um tempo, confere de novo
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && appAberto) { atualizacaoPerguntada = false; verificarAtualizacao(); }
+  });
 
   async function recarregar() {
     try {
