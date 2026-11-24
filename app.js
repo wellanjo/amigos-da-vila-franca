@@ -64,8 +64,12 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
   function agora() { return new Date().toISOString(); }
-  function dataBR(iso) { return new Date(iso).toLocaleDateString("pt-BR"); }
-  function horaBR(iso) { return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+  // datas no formato do idioma escolhido (ver i18n.js)
+  const LOCAL = (window.I18N && I18N.local) || "pt-BR";
+  // traduz mensagens que vão para o WhatsApp (linha por linha)
+  const TM = s => (window.I18N ? I18N.tLinhas(s) : s);
+  function dataBR(iso) { return new Date(iso).toLocaleDateString(LOCAL); }
+  function horaBR(iso) { return new Date(iso).toLocaleTimeString(LOCAL, { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
 
   function toast(msg) {
     const t = $("#toast");
@@ -337,37 +341,78 @@
     mural.sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""));
     ultimaCarga = Date.now();
     renderInicio();
-    atualizarSeloMural();
+    atualizarSelos();
   }
 
-  // ---------- selo de "novo" no mural ----------
-  // Guarda neste aparelho a data do último aviso que a pessoa viu. Quando há aviso
-  // mais novo, aparece uma bolinha vermelha com o número no ícone do Mural.
+  // ---------- selos de "novo" (mural, animais e perdidos) ----------
+  // Guarda neste aparelho a data do último registro que a pessoa viu em cada parte do app.
+  // Quando aparece coisa mais nova (cadastrada por OUTRA pessoa), surge uma bolinha
+  // vermelha com o número no ícone. Ela some quando a pessoa abre aquela tela.
   let ultimaCarga = 0;
-  function atualizarSeloMural() {
-    const telaAtual = (location.hash.replace("#", "") || "inicio").split("/")[0];
-    const maisNovo = mural.length ? (mural[0].criadoEm || "") : "";
-    let visto = store.get("muralVisto", null);
-    if (visto === null) { // primeira vez neste aparelho: só conta avisos das últimas 2 semanas
-      visto = new Date(Date.now() - 14 * 864e5).toISOString();
-      store.set("muralVisto", visto);
+  const vistoAntes = {}; // data "vista" de antes de abrir a tela, para marcar os itens com "Novo"
+  function vistoDe(chave) {
+    let v = store.get(chave, null);
+    if (v === null) { // primeira vez neste aparelho: só conta as últimas 2 semanas
+      v = new Date(Date.now() - 14 * 864e5).toISOString();
+      store.set(chave, v);
     }
-    if (telaAtual === "mural" && maisNovo > visto) { visto = maisNovo; store.set("muralVisto", visto); }
-    const novos = mural.filter(m => (m.criadoEm || "") > visto).length;
-    const rotulo = novos ? (novos > 9 ? "9+" : String(novos)) : "";
-    const aviso = novos ? `${novos} ${novos === 1 ? "aviso novo" : "avisos novos"} no mural` : "";
-    $$('a[href="#mural"]').forEach(a => {
+    return v;
+  }
+  // Marca tudo daquela lista como visto (guardando a data anterior para os rótulos "Novo")
+  function marcarVisto(chave, arr) {
+    const v = vistoDe(chave);
+    const maisNovo = arr.reduce((m, r) => (r.criadoEm || "") > m ? r.criadoEm : m, "");
+    if (maisNovo > v) { if (!(chave in vistoAntes)) vistoAntes[chave] = v; store.set(chave, maisNovo); }
+  }
+  const contarNovos = (chave, arr) => { const v = vistoDe(chave); return arr.filter(r => (r.criadoEm || "") > v && !r.exemplo && !ehMeu(r)).length; };
+  // Usado nos cartões: o item é novo para esta pessoa?
+  function ehNovo(r, chave) {
+    if (!r || r.exemplo || ehMeu(r)) return false;
+    const v = chave in vistoAntes ? vistoAntes[chave] : vistoDe(chave);
+    return (r.criadoEm || "") > v;
+  }
+  const chaveAnimal = a => "animaisVisto_" + espId(a);
+  const tagNovo = '<small class="tag-novo">Novo</small>';
+
+  function pintarSelo(seletor, novos, texto) {
+    const rotulo = novos > 9 ? "9+" : String(novos);
+    const aviso = novos ? `${novos} ${novos === 1 ? texto[0] : texto[1]}` : "";
+    $$(seletor).forEach(a => {
       let selo = a.querySelector(".selo-novo");
       if (!novos) { if (selo) selo.remove(); a.removeAttribute("data-novos"); return; }
       if (!selo) {
         selo = document.createElement("span"); selo.className = "selo-novo";
-        (a.querySelector(".nav-bola") || a.querySelector(".menu-ic") || a.querySelector(".mh-tag") || a).appendChild(selo);
+        (a.querySelector(".nav-bola") || a.querySelector(".menu-ic") || a.querySelector(".mh-tag") || a.querySelector(".perdidos-ic") || a).appendChild(selo);
       }
-      // no card do Início o selo vem escrito ("3 novos"); nos ícones, só o número
+      // no card do mural no Início o selo vem escrito ("3 novos"); nos ícones, só o número
       selo.textContent = selo.parentElement.classList.contains("mh-tag") ? (novos === 1 ? "1 novo" : rotulo + " novos") : rotulo;
       selo.setAttribute("aria-label", aviso); selo.title = aviso;
       a.setAttribute("data-novos", novos);
     });
+  }
+
+  function atualizarSelos() {
+    const tela = (location.hash.replace("#", "") || "inicio").split("/")[0];
+    // ao sair de uma tela, os itens dela deixam de ter o rótulo "Novo"
+    if (tela !== "mural") delete vistoAntes.muralVisto;
+    if (tela !== "perdidos") delete vistoAntes.perdidosVisto;
+    if (tela !== "lista") Object.keys(ESPECIES).forEach(k => delete vistoAntes["animaisVisto_" + k]);
+
+    if (tela === "mural") marcarVisto("muralVisto", mural);
+    if (tela === "perdidos") marcarVisto("perdidosVisto", perdidos);
+    if (tela === "lista") Object.keys(ESPECIES).forEach(k => {
+      if (!filtroEsp || filtroEsp === k) marcarVisto("animaisVisto_" + k, animais.filter(a => espId(a) === k));
+    });
+
+    pintarSelo('a[href="#mural"]', contarNovos("muralVisto", mural), ["aviso novo no mural", "avisos novos no mural"]);
+    pintarSelo('a[href="#perdidos"]', contarNovos("perdidosVisto", perdidos), ["anúncio novo de perdido ou achado", "anúncios novos de perdidos e achados"]);
+    let total = 0;
+    Object.keys(ESPECIES).forEach(k => {
+      const n = contarNovos("animaisVisto_" + k, animais.filter(a => espId(a) === k));
+      total += n;
+      pintarSelo(`a[href="#lista/${k}"]`, n, ESPECIES[k].fem ? [`${ESPECIES[k].nome.toLowerCase()} nova cadastrada`, `${ESPECIES[k].plural.toLowerCase()} novas cadastradas`] : [`${ESPECIES[k].nome.toLowerCase()} novo cadastrado`, `${ESPECIES[k].plural.toLowerCase()} novos cadastrados`]);
+    });
+    pintarSelo('a[href="#lista"]', total, ["animal novo cadastrado", "animais novos cadastrados"]);
   }
   // Ao voltar para o app (ex.: o celular estava bloqueado), busca avisos novos.
   document.addEventListener("visibilitychange", () => {
@@ -405,7 +450,7 @@
     if (nome === "contatos") renderContatos();
     if (nome === "perdidos") renderPerdidos();
     if (nome === "mural") renderMural();
-    atualizarSeloMural();
+    atualizarSelos();
     Som.entrarTela(nome);
     if (nome === "jogos") renderJogos();
     if (nome === "quiz") iniciarQuiz();
@@ -432,7 +477,7 @@
         <small>${ult.dataEvento ? dataEventoBR(ult.dataEvento) + (ult.local ? " · " : "") : ""}${esc(ult.local || "")}</small>
         <span class="mh-ver">Ver mural${ic("chev")}</span></a>` : `<a class="mural-home tm-aviso" href="#mural"><span class="mh-tag">${ic("megaphone")}Mural do bairro</span><strong>Campanhas, feiras de adoção e alertas aparecem aqui.</strong><span class="mh-ver">Ver mural${ic("chev")}</span></a>`;
     const conta = e => animais.filter(a => espId(a) === e).length;
-    $$("[data-conta]").forEach(el => { el.textContent = conta(el.dataset.conta); });
+    $$("[data-conta]").forEach(el => { const n = conta(el.dataset.conta); el.innerHTML = `${n}<span class="rot-conta"> ${n === 1 ? "cadastrado" : "cadastrados"}</span>`; });
     const castrados = animais.filter(a => a.castrado === "Sim").length;
     const resgate = animais.filter(a => a.status === "resgate").length;
     const adocao = animais.filter(a => a.status === "adocao").length;
@@ -600,7 +645,7 @@
     const foto = a.foto ? `<img src="${a.foto}" alt="Foto de ${esc(nomeDe(a))}" loading="lazy">` : semFoto(a);
     return `<li><a class="card ${TINTS[i % 4]}" href="#ficha/${a.id}">
       ${foto}
-      <div class="card-txt"><span class="card-nome">${esc(nomeDe(a))}<small class="tag-esp">${esp(a).nome}</small>${a.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}</span>
+      <div class="card-txt"><span class="card-nome">${esc(nomeDe(a))}<small class="tag-esp">${esp(a).nome}</small>${a.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}${ehNovo(a, chaveAnimal(a)) ? tagNovo : ""}</span>
       ${statusTag(a.status)}
       <small>${esc([a.sexo, a.porte, a.cor].filter(Boolean).join(" · "))}</small>
       <small>${esc(a.referencia || "Local marcado no mapa")}</small></div>${ic("chev").replace('class="ic"', 'class="ic chev"')}</a></li>`;
@@ -622,7 +667,7 @@
       `<li class="vazio">Nenhum animal encontrado. <a href="#cadastrar${filtroEsp ? "/" + filtroEsp : ""}">Cadastrar ${E ? E.um : "um animal"}</a></li>`;
   }
   $("#busca").addEventListener("input", renderLista);
-  $$("[data-esp]").forEach(b => b.addEventListener("click", () => { filtroEsp = b.dataset.esp; marcarAbas(); renderLista(); }));
+  $$("[data-esp]").forEach(b => b.addEventListener("click", () => { filtroEsp = b.dataset.esp; marcarAbas(); renderLista(); atualizarSelos(); }));
   $$("[data-filtro]").forEach(b => b.addEventListener("click", () => {
     $$("[data-filtro]").forEach(x => x.classList.remove("ativo")); b.classList.add("ativo");
     filtroLista = b.dataset.filtro; renderLista();
@@ -662,7 +707,7 @@
           <dt>Cadastro</dt><dd>${esc(a.criadoPor || "—")}, ${a.criadoEm ? dataBR(a.criadoEm) : "—"}</dd>
         </dl>
         <div class="acoes">
-          <a class="btn btn-laranja" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">${ic("chat")}Compartilhar no WhatsApp</a>
+          <a class="btn btn-laranja" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(TM(texto))}">${ic("chat")}Compartilhar no WhatsApp</a>
           ${!ave && a.castrado !== "Sim" ? `<button class="btn" data-acao="castrado">${ic("scissors")}Foi castrad${E.fem ? "a" : "o"}</button>` : ""}
           ${a.status !== "adotado" ? `<button class="btn" data-acao="adotado">${ic("check")}Foi adotad${E.fem ? "a" : "o"}</button>` : ""}
           ${a.status !== "resgate" ? `<button class="btn btn-alerta" data-acao="resgate">${ic("alert")}Precisa de resgate</button>` : ""}
@@ -694,20 +739,20 @@
       ? `Olá! Vi no app Amigos da Vila Franca o anúncio de ${E.um} perdid${o}${p.nome ? " (" + p.nome + ")" : ""}. Acho que vi por aqui: `
       : `Olá! Vi no app Amigos da Vila Franca que você encontrou ${E.um}${p.cor ? " (" + p.cor + ")" : ""}. Acho que é meu / conheço o dono.`;
     const selo = achado ? `De volta pra casa!` : (tipo === "perdido" ? `Perdid${o}` : `Achad${o} na rua`);
-    const quando = p.dataSumiu ? new Date(p.dataSumiu + "T12:00").toLocaleDateString("pt-BR") : "—";
+    const quando = p.dataSumiu ? new Date(p.dataSumiu + "T12:00").toLocaleDateString(LOCAL) : "—";
     return `<li class="perd perd-${achado ? "volta" : tipo}">
       <div class="perd-topo">
         ${p.foto ? `<img src="${p.foto}" alt="Foto de ${esc(p.nome || E.nome)}">` : semFoto(p)}
         <span class="perd-selo">${selo}</span>
       </div>
       <div class="perd-corpo">
-        <h3>${esc(p.nome || (tipo === "achado" ? E.nome + " encontrad" + o : E.nome + " sem nome"))} <small class="tag-esp">${E.nome}</small>${p.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}</h3>
+        <h3>${esc(p.nome || (tipo === "achado" ? E.nome + " encontrad" + o : E.nome + " sem nome"))} <small class="tag-esp">${E.nome}</small>${p.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}${ehNovo(p, "perdidosVisto") ? tagNovo : ""}</h3>
         <p class="perd-info">${ic("pin")}<span>${tipo === "perdido" ? "Visto por último" : "Encontrad" + o + " em"}: <strong>${esc(p.ultimoLocal || "—")}</strong></span></p>
         <p class="perd-info">${ic("clock")}<span>${tipo === "perdido" ? "Sumiu em" : "Achad" + o + " em"} ${quando}</span></p>
         ${p.cor ? `<p class="perd-desc">${esc(p.cor)}</p>` : ""}
         ${p.obs ? `<p class="perd-desc">${esc(p.obs)}</p>` : ""}
         ${achado ? "" : `<div class="acoes">
-          ${tel ? `<a class="btn btn-laranja" href="https://wa.me/55${tel}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic("chat")}${tipo === "perdido" ? "Vi este animal" : "É meu! / Conheço o dono"}</a>` : ""}
+          ${tel ? `<a class="btn btn-laranja" href="https://wa.me/55${tel}?text=${encodeURIComponent(TM(msg))}" target="_blank" rel="noopener">${ic("chat")}${tipo === "perdido" ? "Vi este animal" : "É meu! / Conheço o dono"}</a>` : ""}
           ${p.lat != null ? `<a class="btn" href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">${ic("map")}Ver no mapa</a>` : ""}
           ${podeEditar(p) ? `<button class="btn btn-outline" data-achado="${p.id}">${ic("check")}Voltou pra casa</button>
           <button class="btn" data-editar-perd="${p.id}">${ic("edit")}Editar</button>` : ""}
@@ -851,7 +896,7 @@
   };
   function dataEventoBR(d) {
     const dt = new Date(d + (d.length === 10 ? "T12:00" : ""));
-    return dt.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }) + (d.length > 10 ? " às " + dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "");
+    return dt.toLocaleDateString(LOCAL, { weekday: "short", day: "2-digit", month: "short" }) + (d.length > 10 ? ({ "en-US": " at ", "es-ES": " a las " }[LOCAL] || " às ") + dt.toLocaleTimeString(LOCAL, { hour: "2-digit", minute: "2-digit" }) : "");
   }
   function cardMural(m) {
     const T = TIPOS_MURAL[m.tipo] || TIPOS_MURAL.aviso;
@@ -859,13 +904,13 @@
     return `<li class="mural-card tm-${m.tipo}">
       ${m.foto ? `<img src="${m.foto}" alt="">` : ""}
       <div class="mural-corpo">
-        <span class="mh-tag">${ic(T.icone)}${T.nome}</span>${m.exemplo ? ' <small class="tag-ex">exemplo</small>' : ""}
+        <span class="mh-tag">${ic(T.icone)}${T.nome}</span>${m.exemplo ? ' <small class="tag-ex">exemplo</small>' : ""}${ehNovo(m, "muralVisto") ? " " + tagNovo : ""}
         <h3>${esc(m.titulo)}</h3>
         ${m.texto ? `<p>${esc(m.texto).replace(/\n/g, "<br>")}</p>` : ""}
         ${m.dataEvento ? `<p class="perd-info">${ic("clock")}<span>${dataEventoBR(m.dataEvento)}</span></p>` : ""}
         ${m.local ? `<p class="perd-info">${ic("pin")}<span>${esc(m.local)}</span></p>` : ""}
         <div class="mural-acoes">
-          <a class="btn btn-sm btn-laranja" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${ic("chat")}Compartilhar</a>
+          <a class="btn btn-sm btn-laranja" href="https://wa.me/?text=${encodeURIComponent(TM(texto))}" target="_blank" rel="noopener">${ic("chat")}Compartilhar</a>
           ${adminAberto ? `<button class="btn btn-sm btn-alerta" data-apagar-mural="${m.id}">Apagar</button>` : ""}
         </div>
         <small class="perd-autor">Publicado em ${m.criadoEm ? dataBR(m.criadoEm) : "—"}</small>
@@ -946,7 +991,7 @@
         <p class="pts-detalhe">${st.acertos} × ${QZ_PTS_ACERTO} pelos acertos + ${st.pontos - st.acertos * QZ_PTS_ACERTO} de bônus de sequência (melhor sequência: ${st.melhorSeq})</p>
         <h2 class="nome-bolha quiz-nivel">${nv.nome}</h2>
         <p>${nv.txt}</p>
-        <a class="btn btn-laranja btn-big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">${ic("chat")}Desafiar no WhatsApp</a>
+        <a class="btn btn-laranja btn-big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(TM(txt))}">${ic("chat")}Desafiar no WhatsApp</a>
         <button class="btn btn-outline btn-big" id="quiz-de-novo">Jogar de novo</button>
         <a class="btn btn-big" href="#ranking/quiz">${ic("medal")}Ver ranking</a>
         <a class="btn btn-big" href="#jogos">Voltar aos jogos</a></div>`;
@@ -1051,7 +1096,7 @@
     }).join("");
     $$(".vira-op").forEach(b => b.addEventListener("click", () => { vira[b.dataset.k] = b.dataset.o; Som.efeito("clique"); renderVira(); }));
     const txt = `Montei o ${nome}, meu vira-lata no app Amigos da Vila Franca! Monte o seu também e ajude os cães, gatos e aves do bairro.`;
-    $("#vira-share").href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
+    $("#vira-share").href = `https://wa.me/?text=${encodeURIComponent(TM(txt))}`;
   }
   $("#vira-nome").addEventListener("input", () => { $("#vira-nome-txt").textContent = $("#vira-nome").value.trim() || "Sem nome"; renderVira(); });
   $("#vira-sortear").addEventListener("click", () => {
@@ -1061,7 +1106,7 @@
   function marcarArtista() { if (!store.get("artista", false)) { store.set("artista", true); checarMedalhas(); } }
   $("#vira-salvar").addEventListener("click", () => {
     marcarArtista();
-    const nome = $("#vira-nome").value.trim() || "Sem nome";
+    const nome = $("#vira-nome").value.trim() || TM("Sem nome");
     const svg = desenharVira(vira).replace("<svg ", '<svg width="600" height="630" ');
     const img = new Image();
     img.onload = () => {
@@ -1106,7 +1151,7 @@
       <div class="convite-topo"><span class="convite-ic">${ic("megaphone")}</span>
         <span><strong>Indique para ${META_CONVITE} amigos</strong><small>${n >= META_CONVITE ? "Meta batida! Você é Embaixador da Vila." : `${n} de ${META_CONVITE} amigos já entraram pelo seu convite`}</small></span></div>
       <div class="convite-pontos">${Array.from({ length: META_CONVITE }, (_, i) => `<span class="${i < n ? "on" : ""}" title="${i < n ? esc(amigos[i]) : "Convite pendente"}">${i < n ? esc(amigos[i].slice(0, 1).toUpperCase()) : i + 1}</span>`).join("")}</div>
-      <a class="btn btn-laranja btn-big" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ic("chat")}Convidar pelo WhatsApp</a>
+      <a class="btn btn-laranja btn-big" href="https://wa.me/?text=${encodeURIComponent(TM(txt))}" target="_blank" rel="noopener">${ic("chat")}Convidar pelo WhatsApp</a>
       <button class="link convite-copiar" type="button">Copiar meu link de convite</button>
     </div>`;
     box.querySelector(".convite-copiar").addEventListener("click", async () => {
@@ -1241,7 +1286,7 @@
       const res = s.res || calcPontos("sudoku", s.nivel, s.fim - s.inicio, { dicas: s.dicas, erros: s.erros });
       const txt = `Fiz ${res.total} pontos no Sudoku de Animais (${SDK_NIVEIS[s.nivel].nome}) do app Amigos da Vila Franca! Consegue mais?`;
       fim.innerHTML = `<p class="nome-bolha sdk-parabens">Parabéns!</p><p>Nível <strong>${SDK_NIVEIS[s.nivel].nome}</strong> em <strong>${sdkTempo(s.fim - s.inicio)}</strong>, com ${s.jogadas} jogadas.</p>${htmlPontos(res)}
-        <a class="btn btn-laranja btn-big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">${ic("chat")}Desafiar no WhatsApp</a>
+        <a class="btn btn-laranja btn-big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(TM(txt))}">${ic("chat")}Desafiar no WhatsApp</a>
         <button class="btn btn-outline btn-big" id="sdk-de-novo" type="button">Jogar outro</button>`;
       $("#sdk-de-novo").addEventListener("click", () => renderSudoku(true));
       fim.insertAdjacentHTML("beforeend", `<a class="btn btn-big" href="#ranking/sudoku">${ic("medal")}Ver ranking</a>`);
@@ -1404,7 +1449,7 @@
       const res = s.res || calcPontos("bichos", s.nivel, s.fim - s.inicio, { vidas: s.vidas });
       const txt = `Fiz ${res.total} pontos no Bichos da Vila (${GTN_NIVEIS[s.nivel].nome}) do app Amigos da Vila Franca! Consegue mais?`;
       fim.innerHTML = `<p class="nome-bolha sdk-parabens">Conseguiu!</p><p>Nível <strong>${GTN_NIVEIS[s.nivel].nome}</strong> em <strong>${sdkTempo(s.fim - s.inicio)}</strong>, com ${s.vidas} ${s.vidas === 1 ? "vida" : "vidas"} sobrando.</p>${htmlPontos(res)}
-        <a class="btn btn-laranja btn-big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">${ic("chat")}Desafiar no WhatsApp</a>
+        <a class="btn btn-laranja btn-big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(TM(txt))}">${ic("chat")}Desafiar no WhatsApp</a>
         <button class="btn btn-outline btn-big" type="button" data-gtn-outro>Jogar outro</button>`;
     } else if (s.perdeu) {
       fim.innerHTML = `<p class="gtn-perdeu">Acabaram as vidas!</p><p>Os bichinhos em cinza mostram onde eles ficavam. Que tal tentar de novo?</p>
@@ -1682,7 +1727,7 @@
     $("#contato-so-admin").hidden = adm;
     el.innerHTML = contatos.length ? contatos.map(c => {
       const tel = (c.telefone || "").replace(/\D/g, "");
-      const wa = tel ? `https://wa.me/55${tel}?text=${encodeURIComponent("Olá! Vi seu contato no app Amigos da Vila Franca (Vila Franca, Piraquara).")}` : "";
+      const wa = tel ? `https://wa.me/55${tel}?text=${encodeURIComponent(TM("Olá! Vi seu contato no app Amigos da Vila Franca (Vila Franca, Piraquara)."))}` : "";
       return `<li class="card contato">
         <div class="card-txt"><span class="card-nome">${esc(c.nome)}${c.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}</span><small>${esc(c.tipo)}${c.ajuda ? " · " + esc(c.ajuda) : ""}</small></div>
         ${wa ? `<a class="btn btn-whats" href="${wa}" target="_blank" rel="noopener" aria-label="Chamar ${esc(c.nome)} no WhatsApp">${ic("chat")}WhatsApp</a>` : ""}

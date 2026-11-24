@@ -14,10 +14,18 @@
     table { border-collapse: collapse; width: 100%; font-size: .95rem; }
     th, td { text-align: left; border-bottom: 1px solid #ddd6c8; padding: .5rem; vertical-align: top; }
     .voltar { display: inline-block; margin-bottom: 1rem; }
+    .idiomas { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; padding: .75rem 1rem 0; }
+    .idiomas button { border: 2px solid #ddd6c8; background: #fff; color: #1f6f5c; border-radius: 999px; padding: .3rem .75rem; font: 700 .85rem system-ui, sans-serif; cursor: pointer; }
+    .idiomas button[aria-pressed="true"] { background: #1f6f5c; border-color: #1f6f5c; color: #fff; }
   </style>
 </head>
 <body>
-<main>
+<nav class="idiomas" aria-label="Idioma / Language / Idioma">
+  <button type="button" data-l="pt" lang="pt-BR">🇧🇷 Português</button>
+  <button type="button" data-l="en" lang="en">🇺🇸 English</button>
+  <button type="button" data-l="es" lang="es">🇪🇸 Español</button>
+</nav>
+<main data-lang="pt" lang="pt-BR">
   <a class="voltar" href="index.html">← Voltar ao app</a>
   <h1>Política de Privacidade – Amigos da Vila Franca</h1>
   <p><strong>Última atualização:</strong> 1º de novembro de 2026</p>
@@ -57,5 +65,106 @@
   <h2>6. Alterações</h2>
   <p>Esta política pode ser atualizada. A data no topo indica a versão em vigor.</p>
 </main>
+<main data-lang="en" lang="en" hidden>
+  <a class="voltar" href="index.html">← Back to the app</a>
+  <h1>Privacy Policy – Amigos da Vila Franca</h1>
+  <p><strong>Last updated:</strong> November 1, 2026</p>
+
+  <p><strong>Amigos da Vila Franca</strong> is a free, non-profit community app created as a university outreach project (Centro Universitário Internacional UNINTER) to map and care for the street dogs, cats and birds of the Vila Franca neighborhood in Piraquara/PR, Brazil. This policy explains which data the app uses, what for, and how you can request deletion, in accordance with Brazil's General Data Protection Law (Lei nº 13.709/2018 – LGPD).</p>
+
+  <p><strong>Controller:</strong> Wellington de Jesus Moraes – contact: <a href="mailto:wellanjo900@gmail.com">wellanjo900@gmail.com</a></p>
+
+  <h2>1. What data we collect</h2>
+  <table>
+    <tr><th>Data</th><th>What it is for</th></tr>
+    <tr><td>From your <strong>Google account</strong>: name and email (sign-in is done by Google; the app never sees your password)</td><td>Knowing that each record is yours, so only you can edit or close your posts, and preventing someone from using your name in the games.</td></tr>
+    <tr><td>Your profile in the app: name, role (resident, rescuer etc.) and, if you want, your WhatsApp</td><td>Showing who made each record and logging visits. The profile WhatsApp is only used to pre-fill it when you post a lost animal; only you and the administrator can see it.</td></tr>
+    <tr><td>Date, time and type of device (Android, iOS…) of each visit and, if you joined through an invite, the name of who invited you</td><td>Project usage statistics and counting referred friends (Village Ambassador badge).</td></tr>
+    <tr><td>Approximate location <em>of the animal</em>, when you use GPS or tap the map</td><td>Showing on the map where the animal usually stays. The location is only read when you tap “Use my location”, and your continuous position is not stored.</td></tr>
+    <tr><td>Photos of animals you send</td><td>Helping recognize the animal.</td></tr>
+    <tr><td>Lost animal posts: photo, description, place where the animal was seen and the <strong>WhatsApp of the person who posts</strong></td><td>Letting whoever finds the animal contact the family. The number is visible on the post by the poster's choice; the post can be marked as found and removed on request.</td></tr>
+    <tr><td>Game results (name, right answers or time, level and date)</td><td>Measuring the community's learning, unlocking badges and building the game rankings. The ranking only shows the first name and the last name's initial.</td></tr>
+    <tr><td>Ratings and comments you write</td><td>Improving the app.</td></tr>
+    <tr><td>Reports you make (post, reason, optional explanation and your name)</td><td>Alerting the administrator to problem posts. Only the administrator sees the report and who made it; it is deleted when the case is resolved.</td></tr>
+    <tr><td>Contacts of registered NGOs and rescuers</td><td>Allowing the community to ask for help. They should only be registered with the person's or organization's permission.</td></tr>
+  </table>
+  <p>We <strong>do not collect</strong> ID numbers, passwords or payment data, and we do not use advertising or trackers. Your email and your profile WhatsApp are not shown to other residents.</p>
+
+  <h2>2. Where the data is stored</h2>
+  <p>Data is stored in Google Firebase (Cloud Firestore), with encrypted transmission (HTTPS). Animal records, lost animal posts, contacts and the map are visible to all app users, since the goal is community help. Your profile (name, email and WhatsApp), visit logs, ratings and reports can only be read by you and the administrator; this is enforced by the server's security rules.</p>
+
+  <h2>3. Sharing</h2>
+  <p>We do not sell or share data with third parties. Anonymous summaries (for example, “15 dogs registered”) may appear in the project's academic report.</p>
+
+  <h2>4. Your rights and data deletion</h2>
+  <p>You can correct your data or <strong>delete your profile</strong> at any time on the <strong>My profile</strong> screen (link at the bottom of the home screen). To also erase your visits, ratings, animals or posts, send an email to <a href="mailto:wellanjo900@gmail.com">wellanjo900@gmail.com</a> with your Google account email. Requests are handled within 15 days.</p>
+
+  <h2>5. Children</h2>
+  <p>The app is intended for the general public and is not directed at children.</p>
+
+  <h2>6. Changes</h2>
+  <p>This policy may be updated. The date at the top shows the version in effect.</p>
+  <p><em>This is a translation. In case of doubt, the Portuguese version prevails.</em></p>
+</main>
+<main data-lang="es" lang="es" hidden>
+  <a class="voltar" href="index.html">← Volver a la app</a>
+  <h1>Política de Privacidad – Amigos da Vila Franca</h1>
+  <p><strong>Última actualización:</strong> 1 de noviembre de 2026</p>
+
+  <p><strong>Amigos da Vila Franca</strong> es una aplicación comunitaria y gratuita, sin fines de lucro, creada como proyecto de extensión universitaria (Centro Universitário Internacional UNINTER) para mapear y cuidar a los perros, gatos y aves callejeros del barrio Vila Franca, en Piraquara/PR, Brasil. Esta política explica qué datos usa la app, para qué y cómo puedes pedir su eliminación, conforme a la Ley General de Protección de Datos de Brasil (Lei nº 13.709/2018 – LGPD).</p>
+
+  <p><strong>Responsable:</strong> Wellington de Jesus Moraes – contacto: <a href="mailto:wellanjo900@gmail.com">wellanjo900@gmail.com</a></p>
+
+  <h2>1. Qué datos recopilamos</h2>
+  <table>
+    <tr><th>Dato</th><th>Para qué sirve</th></tr>
+    <tr><td>De tu <strong>cuenta de Google</strong>: nombre y correo (el inicio de sesión lo hace Google; la app nunca ve tu contraseña)</td><td>Saber que cada registro es tuyo, para que solo tú puedas editar o cerrar tus anuncios, y evitar que alguien use tu nombre en los juegos.</td></tr>
+    <tr><td>Tu registro en la app: nombre, perfil (vecino, protector, etc.) y, si quieres, tu WhatsApp</td><td>Mostrar quién hizo cada registro y registrar los accesos. El WhatsApp del registro solo sirve para que ya aparezca cuando publiques un animal perdido; solo lo ven tú y el administrador.</td></tr>
+    <tr><td>Fecha, hora y tipo de dispositivo (Android, iOS…) de cada acceso y, si entraste por una invitación, el nombre de quien te invitó</td><td>Estadísticas de uso del proyecto y conteo de amigos recomendados (medalla Embajador de la Vila).</td></tr>
+    <tr><td>Ubicación aproximada <em>del animal</em>, cuando usas el GPS o tocas el mapa</td><td>Mostrar en el mapa dónde suele quedarse el animal. La ubicación solo se lee cuando tocas “Usar mi ubicación”, y no se guarda tu posición continua.</td></tr>
+    <tr><td>Fotos de animales que envías</td><td>Ayudar a reconocer al animal.</td></tr>
+    <tr><td>Anuncios de animales perdidos: foto, descripción, lugar donde se vio al animal y el <strong>WhatsApp de quien publica</strong></td><td>Permitir que quien encuentre al animal avise a la familia. El número queda visible en el anuncio por elección de quien publica; el anuncio puede marcarse como encontrado y eliminarse a pedido.</td></tr>
+    <tr><td>Resultados de los juegos (nombre, aciertos o tiempo, nivel y fecha)</td><td>Medir el aprendizaje de la comunidad, desbloquear medallas y armar el ranking de los juegos. En el ranking solo aparece el primer nombre y la inicial del apellido.</td></tr>
+    <tr><td>Evaluaciones y comentarios que escribes</td><td>Mejorar la aplicación.</td></tr>
+    <tr><td>Denuncias que haces (publicación, motivo, explicación opcional y tu nombre)</td><td>Avisar al administrador de publicaciones con problemas. Solo el administrador ve la denuncia y quién la hizo; se borra cuando el caso se resuelve.</td></tr>
+    <tr><td>Contactos de ONG y protectores registrados</td><td>Permitir que la comunidad pida ayuda. Solo deben registrarse con autorización de la persona o entidad.</td></tr>
+  </table>
+  <p><strong>No recopilamos</strong> números de documento, contraseñas ni datos de pago, y no usamos publicidad ni rastreadores. Tu correo y tu WhatsApp del registro no aparecen para los demás vecinos.</p>
+
+  <h2>2. Dónde quedan los datos</h2>
+  <p>Los datos se almacenan en Google Firebase (Cloud Firestore), con transmisión cifrada (HTTPS). Los registros de animales, los anuncios de perdidos, los contactos y el mapa son visibles para todos los usuarios de la app, ya que el objetivo es la ayuda comunitaria. Tu registro (nombre, correo y WhatsApp), los registros de acceso, las evaluaciones y las denuncias solo pueden ser leídos por ti y por el administrador; esto lo garantizan las reglas de seguridad del servidor.</p>
+
+  <h2>3. Compartir</h2>
+  <p>No vendemos ni compartimos datos con terceros. Resúmenes sin identificación (por ejemplo, “15 perros registrados”) pueden aparecer en el informe académico del proyecto.</p>
+
+  <h2>4. Tus derechos y eliminación de datos</h2>
+  <p>Tú mismo puedes corregir tus datos o <strong>eliminar tu registro</strong> en cualquier momento, en la pantalla <strong>Mi registro</strong> (enlace al final de la pantalla de inicio). Para borrar también tus accesos, evaluaciones, animales o anuncios, envía un correo a <a href="mailto:wellanjo900@gmail.com">wellanjo900@gmail.com</a> con el correo de tu cuenta de Google. La solicitud se atiende en un plazo de 15 días.</p>
+
+  <h2>5. Niños</h2>
+  <p>La app está dirigida al público general y no está orientada a niños.</p>
+
+  <h2>6. Cambios</h2>
+  <p>Esta política puede actualizarse. La fecha al inicio indica la versión vigente.</p>
+  <p><em>Esta es una traducción. En caso de duda, prevalece la versión en portugués.</em></p>
+</main>
+<script>
+  // Mostra a política no mesmo idioma escolhido no app (ou no idioma do celular)
+  (function () {
+    var CH = "amigos_idioma", ok = { pt: 1, en: 1, es: 1 }, l;
+    try { l = localStorage.getItem(CH); } catch (e) {}
+    if (!ok[l]) { var n = (navigator.language || "pt").toLowerCase(); l = n.indexOf("en") === 0 ? "en" : n.indexOf("es") === 0 ? "es" : "pt"; }
+    function mostrar(x) {
+      document.querySelectorAll("main[data-lang]").forEach(function (m) { m.hidden = m.getAttribute("data-lang") !== x; });
+      document.querySelectorAll(".idiomas button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-l") === x)); });
+      document.documentElement.lang = { pt: "pt-BR", en: "en", es: "es" }[x];
+      document.title = document.querySelector('main[data-lang="' + x + '"] h1').textContent;
+    }
+    document.querySelectorAll(".idiomas button").forEach(function (b) {
+      b.addEventListener("click", function () { var x = b.getAttribute("data-l"); try { localStorage.setItem(CH, x); } catch (e) {} mostrar(x); });
+    });
+    mostrar(l);
+  })();
+</script>
+
 </body>
 </html>
