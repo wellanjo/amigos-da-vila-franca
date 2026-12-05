@@ -739,7 +739,8 @@
       });
     }
     ajustarFormEspecie();
-    // atalho para o WhatsApp salvo no cadastro da pessoa (nada é preenchido sozinho)
+    // o contato é obrigatório: num cadastro novo já vem o WhatsApp do cadastro da pessoa
+    if (!a && usuario && usuario.whatsapp) f.telefone.value = usuario.whatsapp;
     $("#f-tel-meu").hidden = !(usuario && usuario.whatsapp);
     const img = $("#foto-preview");
     if (fotoForm) { img.src = fotoForm; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
@@ -812,7 +813,8 @@
     if (!pontoForm) { $("#form-erro").textContent = `Marque onde ${E.o} fica: use o GPS ou toque no mapa.`; return; }
     if (!fotoForm && !f.cor.value.trim()) { $("#form-erro").textContent = `Adicione uma foto ou descreva a cor para reconhecer ${E.o}.`; return; }
     const telDigitado = f.telefone.value.trim();
-    if (telDigitado && telLimpo(telDigitado).length < 10) { $("#form-erro").textContent = "Confira o WhatsApp: coloque o DDD e o número, ou deixe em branco."; f.telefone.focus(); return; }
+    if (!telDigitado) { $("#form-erro").textContent = "Informe um WhatsApp com DDD para quem quiser ajudar ou adotar falar com você."; f.telefone.focus(); return; }
+    if (telLimpo(telDigitado).length < 10) { $("#form-erro").textContent = "Confira o WhatsApp: coloque o DDD e o número."; f.telefone.focus(); return; }
     const dados = {
       especie, nome: f.nome.value.trim(), sexo: val("sexo"), porte: val("porte"), cor: f.cor.value.trim(),
       saude: val("saude"), castrado: especie === "ave" ? "Não se aplica" : val("castrado"), status: f.status.value,
