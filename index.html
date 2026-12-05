@@ -310,6 +310,11 @@
 
             <label for="f-obs">Observações</label>
             <textarea id="f-obs" name="obs" rows="3" placeholder="Ex.: dócil, aparece de manhã, mancando da pata traseira"></textarea>
+
+            <label for="f-tel">WhatsApp para contato <small>(opcional)</small></label>
+            <input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: (41) 99999-9999">
+            <button type="button" class="link-btn" id="f-tel-meu" hidden>Usar o WhatsApp do meu cadastro</button>
+            <p class="hint">Se preencher, aparece o botão “Chamar no WhatsApp” na ficha do animal, para quem quiser ajudar, adotar ou avisar algo. Todos os moradores do app podem ver este número.</p>
           </div>
 
           <p id="form-erro" class="erro" role="alert"></p>
@@ -422,7 +427,8 @@
       <section data-tela="mural" aria-label="Mural do bairro" hidden>
         <p class="intro">Campanhas, feiras de adoção, alertas e avisos do projeto. Toque em Compartilhar para mandar no WhatsApp.</p>
         <details class="box perd-novo" id="mural-admin" hidden>
-          <summary><svg class="ic"><use href="#i-plus"/></svg>Nova publicação</summary>
+          <summary><svg class="ic"><use href="#i-plus"/></svg><span id="mural-sum">Nova publicação</span></summary>
+          <p class="hint" id="mural-aviso-aprov" hidden>Sua publicação passa pela aprovação do administrador antes de aparecer para todos.</p>
           <form id="form-mural" novalidate>
             <label for="m-tipo">Tipo</label>
             <select id="m-tipo" name="tipo">
@@ -449,10 +455,14 @@
               <input id="mural-gal" type="file" accept="image/*" class="sr-only" data-foto="mural">
             </div>
             <p id="mural-erro" class="erro" role="alert"></p>
-            <button class="btn btn-primary btn-big" type="submit">Publicar no mural</button>
+            <button class="btn btn-primary btn-big" type="submit" id="mural-enviar">Publicar no mural</button>
           </form>
         </details>
-        <p class="hint" id="mural-so-admin">Quer divulgar uma campanha ou feira? Fale com o administrador do projeto.</p>
+        <p class="hint" id="mural-pend-admin" hidden></p>
+        <div id="mural-meus" hidden>
+          <h3 class="sub-tit">Suas publicações em análise</h3>
+          <ul id="lista-mural-meus" class="perd-lista"></ul>
+        </div>
         <div class="filtros" role="group" aria-label="Filtrar mural">
           <button class="chip ativo" data-mural="">Tudo</button>
           <button class="chip" data-mural="campanha">Campanhas</button>
@@ -758,6 +768,9 @@
           <div class="admin-quem"><span id="admin-quem"></span><button class="btn btn-sm" id="btn-sair-painel" type="button">Sair do painel</button></div>
           <div class="placar placar-admin" id="admin-stats"></div>
           <p class="hint" id="admin-especies"></p>
+          <h2 id="pend-tit">Mural: aguardando aprovação</h2>
+          <p class="hint">Publicações que os moradores enviaram para o mural. Só aparecem para todos depois que você aprovar.</p>
+          <ul id="lista-pendentes" class="perd-lista"></ul>
           <h2>Denúncias</h2>
           <p class="hint">Publicações que os moradores marcaram como problema. Veja e decida: apagar a publicação ou ignorar a denúncia.</p>
           <ul id="lista-denuncias" class="denuncias"></ul>

@@ -68,6 +68,7 @@
   const LOCAL = (window.I18N && I18N.local) || "pt-BR";
   // traduz mensagens que vão para o WhatsApp (linha por linha)
   const TM = s => (window.I18N ? I18N.tLinhas(s) : s);
+  const I18N_T = s => (window.I18N ? I18N.t(s) : s);
   function dataBR(iso) { return new Date(iso).toLocaleDateString(LOCAL); }
   function horaBR(iso) { return new Date(iso).toLocaleTimeString(LOCAL, { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
 
@@ -100,6 +101,219 @@
       html: `<span style="background:${cor}">${silhueta(a)}</span>`,
       iconSize: [36, 36], iconAnchor: [18, 34], popupAnchor: [0, -30]
     });
+  }
+
+  // ---------- foto em tela cheia (com zoom) ----------
+  // Nas telas a foto aparece "recortada" (círculo, faixa larga). Tocar nela
+  // (ou na lupa) abre a foto inteira em tela cheia. Dá para dar zoom com dois
+  // dedos, com dois toques ou com a rodinha do mouse, e arrastar a foto ampliada.
+  // Fecha no X, tocando fora da foto, com Esc ou com o botão voltar do celular.
+  const fotoZoom = (src, alt, cls = "") =>
+    `<button type="button" class="foto-zoom ${cls}" data-zoom aria-label="${esc(alt ? "Ampliar " + alt.charAt(0).toLowerCase() + alt.slice(1) : "Ampliar foto")}">` +
+    `<img src="${src}" alt="${esc(alt || "")}"><span class="lupa" aria-hidden="true">${ic("search")}</span></button>`;
+
+  const visor = { aberto: false, z: 1, x: 0, y: 0, toques: new Map(), base: null, ultimoToque: 0, voltarFoco: null };
+  function criarVisor() {
+    if ($("#visor")) return;
+    const d = document.createElement("div");
+    d.id = "visor"; d.className = "visor"; d.hidden = true;
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Foto ampliada");
+    d.innerHTML = `<button type="button" class="visor-fechar" aria-label="Fechar foto">×</button>
+      <div class="visor-palco"><img id="visor-img" alt=""></div>
+      <p class="visor-dica">Use dois dedos ou toque duas vezes para dar zoom</p>
+      <div class="visor-acoes" hidden><button type="button" class="btn btn-laranja visor-acao"></button></div>`;
+    document.body.appendChild(d);
+    const palco = d.querySelector(".visor-palco"), img = d.querySelector("#visor-img");
+    const aplicar = () => { img.style.transform = `translate(${visor.x}px, ${visor.y}px) scale(${visor.z})`; };
+    const limitar = () => {
+      visor.z = Math.min(5, Math.max(1, visor.z));
+      if (visor.z === 1) { visor.x = 0; visor.y = 0; }
+      const mx = (img.clientWidth * (visor.z - 1)) / 2, my = (img.clientHeight * (visor.z - 1)) / 2;
+      visor.x = Math.min(mx, Math.max(-mx, visor.x)); visor.y = Math.min(my, Math.max(-my, visor.y));
+      aplicar();
+    };
+    visor.zerar = () => { visor.z = 1; visor.x = 0; visor.y = 0; aplicar(); };
+    d.querySelector(".visor-fechar").addEventListener("click", () => fecharVisor());
+    // toque fora da foto fecha (só sem zoom, para não fechar sem querer ao arrastar)
+    palco.addEventListener("click", e => { if (e.target === palco && visor.z === 1) fecharVisor(); });
+    palco.addEventListener("pointerdown", e => {
+      palco.setPointerCapture(e.pointerId);
+      visor.toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (visor.toques.size === 2) {
+        const [a, b] = [...visor.toques.values()];
+        visor.base = { dist: Math.hypot(a.x - b.x, a.y - b.y), z: visor.z };
+      } else if (visor.toques.size === 1) {
+        // dois toques rápidos: alterna entre 1x e 2,5x
+        const agora = Date.now();
+        if (agora - visor.ultimoToque < 300 && e.target === img) { visor.z = visor.z > 1 ? 1 : 2.5; limitar(); visor.ultimoToque = 0; }
+        else visor.ultimoToque = agora;
+      }
+    });
+    palco.addEventListener("pointermove", e => {
+      const ant = visor.toques.get(e.pointerId); if (!ant) return;
+      const atual = { x: e.clientX, y: e.clientY };
+      visor.toques.set(e.pointerId, atual);
+      if (visor.toques.size === 2 && visor.base) {
+        const [a, b] = [...visor.toques.values()];
+        visor.z = visor.base.z * Math.hypot(a.x - b.x, a.y - b.y) / visor.base.dist; limitar();
+      } else if (visor.toques.size === 1 && visor.z > 1) {
+        visor.x += atual.x - ant.x; visor.y += atual.y - ant.y; limitar();
+      }
+    });
+    const soltar = e => { visor.toques.delete(e.pointerId); if (visor.toques.size < 2) visor.base = null; };
+    palco.addEventListener("pointerup", soltar); palco.addEventListener("pointercancel", soltar);
+    palco.addEventListener("wheel", e => { e.preventDefault(); visor.z *= e.deltaY < 0 ? 1.15 : 1 / 1.15; limitar(); }, { passive: false });
+    d.addEventListener("keydown", e => {
+      if (e.key === "Escape") fecharVisor();
+      if (e.key === "Tab") { e.preventDefault(); d.querySelector(".visor-fechar").focus(); } // mantém o foco no visor
+    });
+  }
+  // acao (opcional): { rotulo, icone, fn } mostra um botão embaixo da foto (ex.: Compartilhar cartaz)
+  function abrirVisor(src, alt, acao) {
+    criarVisor();
+    const d = $("#visor"), img = $("#visor-img");
+    img.src = src; img.alt = alt || "Foto";
+    const caixa = d.querySelector(".visor-acoes"), botao = d.querySelector(".visor-acao");
+    caixa.hidden = !acao;
+    if (acao) { botao.innerHTML = ic(acao.icone || "download") + I18N_T(acao.rotulo); botao.onclick = acao.fn; }
+    visor.zerar(); visor.voltarFoco = document.activeElement; visor.aberto = true;
+    d.hidden = false; document.body.classList.add("visor-on");
+    history.pushState({ visor: 1 }, "", location.href); // o botão voltar do celular fecha a foto
+    d.querySelector(".visor-fechar").focus();
+  }
+  function fecharVisor(peloVoltar) {
+    if (!visor.aberto) return;
+    visor.aberto = false;
+    $("#visor").hidden = true; document.body.classList.remove("visor-on");
+    if (!peloVoltar && history.state && history.state.visor) history.back();
+    if (visor.voltarFoco && visor.voltarFoco.focus) visor.voltarFoco.focus();
+  }
+  window.addEventListener("popstate", () => { if (visor.aberto) fecharVisor(true); });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-zoom]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const img = b.querySelector("img"); if (img) abrirVisor(img.src, img.alt);
+  });
+
+  // ---------- compartilhar / salvar uma imagem ----------
+  // No app Android: grava a imagem no cache e abre o menu de compartilhar do
+  // celular (WhatsApp, Drive, Salvar...). No navegador: menu de compartilhar
+  // quando o celular permite; senão, baixa o arquivo.
+  async function compartilharImagem(dataUrl, nome, texto) {
+    const C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) {
+      try {
+        const FS = (C.Plugins && C.Plugins.Filesystem) || C.registerPlugin("Filesystem");
+        const SH = (C.Plugins && C.Plugins.Share) || C.registerPlugin("Share");
+        const r = await FS.writeFile({ path: nome, data: dataUrl.split(",")[1], directory: "CACHE" });
+        await SH.share({ title: nome, text: texto || "", files: [r.uri], dialogTitle: "Compartilhar" });
+      } catch (e) {
+        if (!/cancel/i.test(String(e && (e.message || e)))) toast("Não foi possível compartilhar a imagem.");
+      }
+      return;
+    }
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const arq = new File([blob], nome, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], text: texto || "" }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = dataUrl; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Imagem salva!");
+  }
+
+  // ---------- cartaz de animal perdido / achado ----------
+  // Monta uma imagem 1080 x 1350 (bom tamanho para WhatsApp e para imprimir)
+  // com a foto inteira, o nome, onde foi visto, a data e o WhatsApp de contato.
+  const EMOJI_ESP = { cao: "🐶", gato: "🐱", ave: "🐦" };
+  function quebrarLinhas(g, texto, largura, maxLinhas) {
+    const palavras = String(texto || "").split(/\s+/).filter(Boolean), linhas = [];
+    let atual = "";
+    for (const w of palavras) {
+      const teste = atual ? atual + " " + w : w;
+      if (g.measureText(teste).width > largura && atual) { linhas.push(atual); atual = w; } else atual = teste;
+    }
+    if (atual) linhas.push(atual);
+    if (linhas.length > maxLinhas) { linhas.length = maxLinhas; linhas[maxLinhas - 1] = linhas[maxLinhas - 1].replace(/\s*\S*$/, "") + "…"; }
+    return linhas;
+  }
+  function retArredondado(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  const telFormatado = t => t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t;
+
+  async function gerarCartaz(p) {
+    const E = esp(p), tipo = p.tipo || "perdido", o = E.fem ? "a" : "o", perdido = tipo === "perdido";
+    const W = 1080, H = 1350, M = 60;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const TIT = '"Fredoka", "Nunito", system-ui, sans-serif', TXT = '"Nunito", system-ui, sans-serif';
+    try { if (document.fonts) await document.fonts.ready; } catch (e) {}
+    // fundo e faixa do título
+    g.fillStyle = "#fbf7ef"; g.fillRect(0, 0, W, H);
+    const corFaixa = perdido ? "#d93a2b" : "#1f6fe0";
+    g.fillStyle = corFaixa; g.fillRect(0, 0, W, 200);
+    g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
+    if (perdido) {
+      g.font = `700 130px ${TIT}`; g.fillText(TM(`Perdid${o}`).toUpperCase(), W / 2, 104);
+    } else {
+      g.font = `700 92px ${TIT}`; g.fillText(TM(`Encontrad${o}`).toUpperCase(), W / 2, 80);
+      g.font = `700 44px ${TXT}`; g.fillText(TM("Procura-se o dono"), W / 2, 160);
+    }
+    // foto inteira, sem cortar
+    const fx = M, fy = 230, fw = W - 2 * M, fh = 560;
+    g.save(); retArredondado(g, fx, fy, fw, fh, 36); g.fillStyle = "#e9e2d3"; g.fill(); g.clip();
+    let temFoto = false;
+    if (p.foto) {
+      try {
+        const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = p.foto; });
+        const k = Math.min(fw / img.width, fh / img.height), w = img.width * k, h = img.height * k;
+        g.drawImage(img, fx + (fw - w) / 2, fy + (fh - h) / 2, w, h); temFoto = true;
+      } catch (e) {}
+    }
+    if (!temFoto) { g.font = `260px ${TXT}`; g.fillText(EMOJI_ESP[espId(p)] || "🐾", W / 2, fy + fh / 2); }
+    g.restore();
+    // nome
+    g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = "#14213d";
+    g.font = `700 76px ${TIT}`;
+    const nome = p.nome || TM(perdido ? `${E.nome} sem nome` : `${E.nome} encontrad${o}`);
+    g.fillText(quebrarLinhas(g, `${nome} · ${TM(E.nome)}`, W - 2 * M, 1)[0], M, 885);
+    // onde e quando
+    let y = 950;
+    g.font = `700 40px ${TXT}`; g.fillStyle = corFaixa;
+    const rotLocal = TM(perdido ? "Visto por último:" : `Encontrad${o} em:`);
+    g.fillText(rotLocal, M, y);
+    const larguraRot = g.measureText(rotLocal + " ").width;
+    g.font = `600 40px ${TXT}`; g.fillStyle = "#14213d";
+    const linhasLocal = quebrarLinhas(g, p.ultimoLocal || "—", W - 2 * M - larguraRot, 1);
+    g.fillText(linhasLocal[0], M + larguraRot, y);
+    y += 56;
+    if (p.dataSumiu) {
+      const d = new Date(p.dataSumiu + "T12:00").toLocaleDateString(LOCAL);
+      g.fillStyle = "#4a5568"; g.fillText(TM(perdido ? `Sumiu em ${d}` : `Achad${o} em ${d}`), M, y); y += 56;
+    }
+    const descr = [p.cor, p.obs].filter(Boolean).join(". ");
+    if (descr) {
+      g.font = `400 36px ${TXT}`; g.fillStyle = "#4a5568";
+      const cabem = Math.max(0, Math.min(2, Math.floor((1115 - y) / 46) + 1)); // não invade a faixa do WhatsApp
+      quebrarLinhas(g, descr, W - 2 * M, cabem).forEach(l => { g.fillText(l, M, y); y += 46; });
+    }
+    // WhatsApp
+    const tel = telLimpo(p.telefone);
+    const by = 1135, bh = 140;
+    retArredondado(g, M, by, W - 2 * M, bh, 32); g.fillStyle = "#1f9d55"; g.fill();
+    g.fillStyle = "#ffffff"; g.textAlign = "center";
+    if (tel) {
+      g.font = `700 36px ${TXT}`; g.fillText(TM(perdido ? "Viu? Chame no WhatsApp" : "É seu? Chame no WhatsApp"), W / 2, by + 50);
+      g.font = `700 64px ${TIT}`; g.fillText(telFormatado(tel), W / 2, by + 115);
+    } else {
+      g.font = `700 42px ${TXT}`; g.fillText(TM("Veja o anúncio no app Amigos da Vila Franca"), W / 2, by + 85);
+    }
+    // rodapé
+    g.font = `600 28px ${TXT}`; g.fillStyle = "#6b7488";
+    g.fillText(TM("Amigos da Vila Franca · app gratuito no Google Play"), W / 2, 1320);
+    return cv.toDataURL("image/jpeg", 0.9);
   }
 
   // ---------- acessibilidade ----------
@@ -519,12 +733,14 @@
     const e = a ? espId(a) : (ESPECIES[especieInicial] ? especieInicial : "cao");
     $(`input[name=especie][value=${e}]`).checked = true;
     if (a) {
-      ["nome", "cor", "referencia", "obs", "status"].forEach(k => { if (f[k]) f[k].value = a[k] || (k === "status" ? "rua" : ""); });
+      ["nome", "cor", "referencia", "obs", "status", "telefone"].forEach(k => { if (f[k]) f[k].value = a[k] || (k === "status" ? "rua" : ""); });
       ["sexo", "porte", "saude", "castrado"].forEach(k => {
         const r = $$(`input[name=${k}]`, f).find(i => i.value === a[k]); if (r) r.checked = true;
       });
     }
     ajustarFormEspecie();
+    // atalho para o WhatsApp salvo no cadastro da pessoa (nada é preenchido sozinho)
+    $("#f-tel-meu").hidden = !(usuario && usuario.whatsapp);
     const img = $("#foto-preview");
     if (fotoForm) { img.src = fotoForm; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
 
@@ -588,17 +804,20 @@
     ev.target.value = "";
   }));
 
+  $("#f-tel-meu").addEventListener("click", () => { if (usuario && usuario.whatsapp) { $("#f-tel").value = usuario.whatsapp; $("#f-tel").focus(); } });
   $("#form-cao").addEventListener("submit", async ev => {
     ev.preventDefault();
     const f = ev.target, val = n => { const r = $(`input[name=${n}]:checked`, f); return r ? r.value : ""; };
     const especie = val("especie") || "cao", E = ESPECIES[especie];
     if (!pontoForm) { $("#form-erro").textContent = `Marque onde ${E.o} fica: use o GPS ou toque no mapa.`; return; }
     if (!fotoForm && !f.cor.value.trim()) { $("#form-erro").textContent = `Adicione uma foto ou descreva a cor para reconhecer ${E.o}.`; return; }
+    const telDigitado = f.telefone.value.trim();
+    if (telDigitado && telLimpo(telDigitado).length < 10) { $("#form-erro").textContent = "Confira o WhatsApp: coloque o DDD e o número, ou deixe em branco."; f.telefone.focus(); return; }
     const dados = {
       especie, nome: f.nome.value.trim(), sexo: val("sexo"), porte: val("porte"), cor: f.cor.value.trim(),
       saude: val("saude"), castrado: especie === "ave" ? "Não se aplica" : val("castrado"), status: f.status.value,
       lat: pontoForm.lat, lng: pontoForm.lng, referencia: f.referencia.value.trim(), obs: f.obs.value.trim(),
-      foto: fotoForm || "", atualizadoEm: agora(), atualizadoPor: usuario.nome
+      telefone: telDigitado, foto: fotoForm || "", atualizadoEm: agora(), atualizadoPor: usuario.nome
     };
     const btn = $("button[type=submit]", f); btn.disabled = true;
     try {
@@ -674,6 +893,22 @@
   }));
 
   // ---------- ficha ----------
+  // Botão "Chamar no WhatsApp" na ficha, quando quem cadastrou deixou um contato.
+  // A mensagem já vem escrita conforme a situação do animal.
+  function contatoAnimal(a) {
+    const tel = telLimpo(a.telefone).replace(/^55(?=\d{10,11}$)/, ""); // aceita com ou sem o +55
+    if (tel.length < 10 || ehMeu(a)) return "";
+    const E = esp(a), um = E.fem ? "a" : "o", nome = a.nome ? ` ${a.nome}` : "";
+    const quem = `${E.fem ? "a" : "o"} ${E.nome.toLowerCase()}${nome}`;
+    const msg = a.status === "adocao" ? `Olá! Vi no app Amigos da Vila Franca que ${quem} está para adoção. Tenho interesse em adotar.`
+      : a.status === "resgate" ? `Olá! Vi no app Amigos da Vila Franca que ${quem} precisa de resgate. Posso ajudar?`
+      : `Olá! Vi no app Amigos da Vila Franca o cadastro d${um} ${E.nome.toLowerCase()}${nome}. Quero ajudar.`;
+    // o texto do botão muda conforme a situação: "Quero adotar", "Quero ajudar no resgate" ou "Chamar no WhatsApp"
+    const [rotulo, icone] = a.status === "adocao" ? ["Quero adotar", "heart"]
+      : a.status === "resgate" ? ["Quero ajudar no resgate", "alert"] : ["Chamar no WhatsApp", "chat"];
+    return `<a class="btn btn-whats${a.status === "adocao" ? " btn-adotar" : ""}" target="_blank" rel="noopener" href="https://wa.me/55${tel}?text=${encodeURIComponent(TM(msg))}">${ic(icone)}${rotulo}</a>`;
+  }
+
   function renderFicha(id) {
     const a = animais.find(x => x.id === id);
     const el = $("#ficha");
@@ -686,7 +921,7 @@
     const descr = a.obs || `${E.nome} de porte ${a.porte ? a.porte.toLowerCase() : "não informado"}${a.cor ? ", " + a.cor : ""}, vist${E.fem ? "a" : "o"} no bairro Vila Franca.`;
     el.innerHTML = `
       <div class="ficha-topo">
-        ${a.foto ? `<img class="ficha-foto" src="${a.foto}" alt="Foto de ${esc(nomeDe(a))}">` : semFoto(a, "ficha-foto")}
+        ${a.foto ? fotoZoom(a.foto, `Foto de ${nomeDe(a)}`, "ficha-foto-btn") : semFoto(a, "ficha-foto")}
         <h2 class="nome-bolha">${esc(nomeDe(a))}</h2>
         <p class="ficha-pill">${statusTag(a.status)}<span class="sep"></span>${ic("pin")}${esc(a.referencia || "Vila Franca")}</p>
         ${a.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}
@@ -707,6 +942,7 @@
           <dt>Cadastro</dt><dd>${esc(a.criadoPor || "—")}, ${a.criadoEm ? dataBR(a.criadoEm) : "—"}</dd>
         </dl>
         <div class="acoes">
+          ${contatoAnimal(a)}
           <a class="btn btn-laranja" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(TM(texto))}">${ic("chat")}Compartilhar no WhatsApp</a>
           ${!ave && a.castrado !== "Sim" ? `<button class="btn" data-acao="castrado">${ic("scissors")}Foi castrad${E.fem ? "a" : "o"}</button>` : ""}
           ${a.status !== "adotado" ? `<button class="btn" data-acao="adotado">${ic("check")}Foi adotad${E.fem ? "a" : "o"}</button>` : ""}
@@ -742,7 +978,7 @@
     const quando = p.dataSumiu ? new Date(p.dataSumiu + "T12:00").toLocaleDateString(LOCAL) : "—";
     return `<li class="perd perd-${achado ? "volta" : tipo}">
       <div class="perd-topo">
-        ${p.foto ? `<img src="${p.foto}" alt="Foto de ${esc(p.nome || E.nome)}">` : semFoto(p)}
+        ${p.foto ? fotoZoom(p.foto, `Foto de ${p.nome || E.nome}`, "perd-foto-btn") : semFoto(p)}
         <span class="perd-selo">${selo}</span>
       </div>
       <div class="perd-corpo">
@@ -752,8 +988,9 @@
         ${p.cor ? `<p class="perd-desc">${esc(p.cor)}</p>` : ""}
         ${p.obs ? `<p class="perd-desc">${esc(p.obs)}</p>` : ""}
         ${achado ? "" : `<div class="acoes">
-          ${tel ? `<a class="btn btn-laranja" href="https://wa.me/55${tel}?text=${encodeURIComponent(TM(msg))}" target="_blank" rel="noopener">${ic("chat")}${tipo === "perdido" ? "Vi este animal" : "É meu! / Conheço o dono"}</a>` : ""}
+          ${tel && !ehMeu(p) ? `<a class="btn btn-whats btn-adotar" href="https://wa.me/55${tel.replace(/^55(?=\d{10,11}$)/, "")}?text=${encodeURIComponent(TM(msg))}" target="_blank" rel="noopener">${tipo === "perdido" ? ic("search") + "Vi este animal" : ic("heart") + "É meu! / Conheço o dono"}</a>` : ""}
           ${p.lat != null ? `<a class="btn" href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">${ic("map")}Ver no mapa</a>` : ""}
+          <button class="btn" type="button" data-cartaz="${p.id}">${ic("image")}Gerar cartaz</button>
           ${podeEditar(p) ? `<button class="btn btn-outline" data-achado="${p.id}">${ic("check")}Voltou pra casa</button>
           <button class="btn" data-editar-perd="${p.id}">${ic("edit")}Editar</button>` : ""}
         </div>`}
@@ -778,6 +1015,17 @@
     $("#lista-perdidos").innerHTML = arr.length ? arr.map(cardPerdido).join("") :
       `<li class="vazio">${{ perdido: "Nenhum animal perdido no momento. Que bom!", achado: "Nenhum animal achado esperando o dono agora.", encontrado: "Ainda não há reencontros registrados." }[filtroPerd]}</li>`;
     $$("[data-editar-perd]").forEach(b => b.addEventListener("click", () => editarPerdido(b.dataset.editarPerd)));
+    $$("[data-cartaz]").forEach(b => b.addEventListener("click", async () => {
+      const p = perdidos.find(x => x.id === b.dataset.cartaz); if (!p) return;
+      b.disabled = true;
+      try {
+        const img = await gerarCartaz(p);
+        const nomeArq = `cartaz-${(p.nome || esp(p).nome).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
+        abrirVisor(img, TM("Cartaz do animal"), { rotulo: "Compartilhar cartaz", icone: "chat",
+          fn: () => compartilharImagem(img, nomeArq, TM("Ajude a encontrar! Cartaz feito no app Amigos da Vila Franca.")) });
+      } catch (e) { toast("Não foi possível gerar o cartaz."); }
+      b.disabled = false;
+    }));
     $$("[data-apagar-perd]").forEach(b => b.addEventListener("click", async () => {
       if (!confirm("Tem certeza que quer apagar este anúncio? Isso não pode ser desfeito.")) return;
       try { await DB.remove("perdidos", b.dataset.apagarPerd); } catch (e) { toast("Não foi possível apagar. Verifique a internet."); return; }
@@ -902,7 +1150,7 @@
     const T = TIPOS_MURAL[m.tipo] || TIPOS_MURAL.aviso;
     const texto = `Amigos da Vila Franca – ${T.nome}: ${m.titulo}\n${m.texto || ""}${m.dataEvento ? "\nQuando: " + dataEventoBR(m.dataEvento) : ""}${m.local ? "\nOnde: " + m.local : ""}`;
     return `<li class="mural-card tm-${m.tipo}">
-      ${m.foto ? `<img src="${m.foto}" alt="">` : ""}
+      ${m.foto ? fotoZoom(m.foto, `Foto do aviso ${m.titulo || ""}`.trim(), "mural-foto-btn") : ""}
       <div class="mural-corpo">
         <span class="mh-tag">${ic(T.icone)}${T.nome}</span>${m.exemplo ? ' <small class="tag-ex">exemplo</small>' : ""}${ehNovo(m, "muralVisto") ? " " + tagNovo : ""}
         <h3>${esc(m.titulo)}</h3>
@@ -913,12 +1161,56 @@
           <a class="btn btn-sm btn-laranja" href="https://wa.me/?text=${encodeURIComponent(TM(texto))}" target="_blank" rel="noopener">${ic("chat")}Compartilhar</a>
           ${adminAberto ? `<button class="btn btn-sm btn-alerta" data-apagar-mural="${m.id}">Apagar</button>` : ""}
         </div>
-        <small class="perd-autor">Publicado em ${m.criadoEm ? dataBR(m.criadoEm) : "—"}</small>
+        <small class="perd-autor">Publicado em ${m.criadoEm ? dataBR(m.criadoEm) : "—"}${m.aprovadoPor ? " · " + esc(m.criadoPor || "") : ""}</small>
       </div></li>`;
   }
-  function renderMural() {
-    $("#mural-admin").hidden = !adminAberto;
-    $("#mural-so-admin").hidden = adminAberto;
+  // Cartão de uma publicação aguardando aprovação (para quem enviou e para o administrador)
+  function cardPendente(m, admin) {
+    const T = TIPOS_MURAL[m.tipo] || TIPOS_MURAL.aviso;
+    return `<li class="mural-card tm-${m.tipo} pendente">
+      ${m.foto ? fotoZoom(m.foto, `Foto do aviso ${m.titulo || ""}`.trim(), "mural-foto-btn") : ""}
+      <div class="mural-corpo">
+        <span class="mh-tag">${ic(T.icone)}${T.nome}</span> <small class="tag-analise">Em análise</small>
+        <h3>${esc(m.titulo)}</h3>
+        ${m.texto ? `<p>${esc(m.texto).replace(/\n/g, "<br>")}</p>` : ""}
+        ${m.dataEvento ? `<p class="perd-info">${ic("clock")}<span>${dataEventoBR(m.dataEvento)}</span></p>` : ""}
+        ${m.local ? `<p class="perd-info">${ic("pin")}<span>${esc(m.local)}</span></p>` : ""}
+        <div class="mural-acoes">
+          ${admin ? `<button class="btn btn-sm btn-whats" data-aprovar="${m.id}">${ic("check")}Aprovar</button>
+          <button class="btn btn-sm btn-alerta" data-recusar="${m.id}">Recusar</button>`
+          : `<button class="btn btn-sm btn-outline" data-cancelar-envio="${m.id}">Cancelar envio</button>`}
+        </div>
+        <small class="perd-autor">Enviado por ${esc(m.criadoPor || "—")} em ${m.criadoEm ? dataBR(m.criadoEm) : "—"}</small>
+      </div></li>`;
+  }
+  // Publicações aguardando aprovação: o administrador vê todas; cada morador vê só as suas.
+  async function carregarPendentes() {
+    try { return (adminAberto ? await DB.list("muralPendente") : await DB.listMeus("muralPendente"))
+      .sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || "")); }
+    catch (e) { return []; }
+  }
+  async function renderMural() {
+    // Todo morador pode enviar; o que não for do administrador fica aguardando aprovação.
+    $("#mural-admin").hidden = !usuario;
+    $("#mural-sum").textContent = adminAberto ? "Nova publicação" : "Sugerir uma publicação";
+    $("#mural-enviar").textContent = adminAberto ? "Publicar no mural" : "Enviar para aprovação";
+    $("#mural-aviso-aprov").hidden = adminAberto;
+    const pend = await carregarPendentes();
+    if (adminAberto) {
+      $("#mural-meus").hidden = true;
+      const pa = $("#mural-pend-admin");
+      pa.hidden = !pend.length;
+      pa.innerHTML = pend.length ? `${pend.length === 1 ? "1 publicação aguardando" : pend.length + " publicações aguardando"} aprovação. <a href="#admin">Ver no painel</a>` : "";
+    } else {
+      $("#mural-pend-admin").hidden = true;
+      $("#mural-meus").hidden = !pend.length;
+      $("#lista-mural-meus").innerHTML = pend.map(m => cardPendente(m, false)).join("");
+      $$("[data-cancelar-envio]").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("Cancelar o envio desta publicação?")) return;
+        try { await DB.remove("muralPendente", b.dataset.cancelarEnvio); } catch (e) { toast("Não foi possível. Verifique a internet."); return; }
+        renderMural(); toast("Envio cancelado.");
+      }));
+    }
     const arr = mural.filter(m => !filtroMural || m.tipo === filtroMural);
     $("#lista-mural").innerHTML = arr.length ? arr.map(cardMural).join("") : `<li class="vazio">Nenhuma publicação ${filtroMural ? "deste tipo " : ""}ainda.</li>`;
     $$("[data-apagar-mural]").forEach(b => b.addEventListener("click", async () => {
@@ -936,14 +1228,22 @@
   }));
   $("#form-mural").addEventListener("submit", async ev => {
     ev.preventDefault();
-    if (!adminAberto) { toast("Só o administrador pode publicar."); return; }
+    if (!usuario) return;
     const f = ev.target;
     if (!f.titulo.value.trim()) { $("#mural-erro").textContent = "Escreva um título."; f.titulo.focus(); return; }
+    if (!adminAberto && !f.texto.value.trim()) { $("#mural-erro").textContent = "Escreva o texto da publicação."; f.texto.focus(); return; }
     $("#mural-erro").textContent = "";
-    await DB.add("mural", { tipo: f.tipo.value, titulo: f.titulo.value.trim(), texto: f.texto.value.trim(), dataEvento: f.dataEvento.value || "",
-      local: f.local.value.trim(), foto: fotoMural || "", criadoEm: agora(), criadoPor: usuario.nome });
+    const dados = { tipo: f.tipo.value, titulo: f.titulo.value.trim(), texto: f.texto.value.trim(), dataEvento: f.dataEvento.value || "",
+      local: f.local.value.trim(), foto: fotoMural || "", criadoEm: agora(), criadoPor: usuario.nome };
+    const btn = $("#mural-enviar"); btn.disabled = true;
+    try {
+      // administrador publica direto; morador envia para aprovação
+      await DB.add(adminAberto ? "mural" : "muralPendente", dados);
+    } catch (e) { $("#mural-erro").textContent = "Não foi possível enviar. A foto pode estar grande demais ou sem internet."; btn.disabled = false; return; }
+    btn.disabled = false;
     f.reset(); fotoMural = null; $("#mural-preview").hidden = true; f.closest("details").open = false;
-    await recarregar(); renderMural(); toast("Publicado no mural!");
+    if (adminAberto) { await recarregar(); renderMural(); toast("Publicado no mural!"); }
+    else { renderMural(); toast("Enviado! Sua publicação aparece no mural depois que o administrador aprovar."); }
   });
 
 
@@ -1118,9 +1418,7 @@
       g.lineWidth = 14; g.strokeStyle = "#1f6fe0"; g.strokeText(nome, 300, 700);
       g.fillStyle = "#ffcc2e"; g.fillText(nome, 300, 700);
       g.font = "700 22px Nunito, sans-serif"; g.fillStyle = "#123c8c"; g.fillText("Amigos da Vila Franca", 300, 745);
-      const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = `vira-lata-${nome.toLowerCase().replace(/\s+/g, "-")}.png`;
-      document.body.appendChild(a); a.click(); a.remove();
-      toast("Imagem salva!");
+      compartilharImagem(cv.toDataURL("image/png"), `vira-lata-${nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}.png`, TM("Meu vira-lata no app Amigos da Vila Franca!"));
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   });
@@ -1684,6 +1982,28 @@
   });
 
   // Lista de denúncias no painel do administrador (agrupadas por publicação).
+  async function renderPendentes() {
+    const el = $("#lista-pendentes"); if (!el) return;
+    const pend = await carregarPendentes();
+    $("#pend-tit").textContent = pend.length ? `Mural: aguardando aprovação (${pend.length})` : "Mural: aguardando aprovação";
+    el.innerHTML = pend.length ? pend.map(m => cardPendente(m, true)).join("") : `<li class="vazio">Nenhuma publicação aguardando.</li>`;
+    $$("[data-aprovar]", el).forEach(b => b.addEventListener("click", async () => {
+      const m = pend.find(x => x.id === b.dataset.aprovar); if (!m) return;
+      b.disabled = true;
+      try {
+        await DB.add("mural", { tipo: m.tipo, titulo: m.titulo, texto: m.texto || "", dataEvento: m.dataEvento || "", local: m.local || "", foto: m.foto || "",
+          criadoEm: agora(), criadoPor: m.criadoPor || "", criadoPorUid: m.criadoPorUid || null, enviadoEm: m.criadoEm || "", aprovadoPor: usuario.nome });
+        await DB.remove("muralPendente", m.id);
+      } catch (e) { toast("Não foi possível. Verifique a internet."); b.disabled = false; return; }
+      await recarregar(); renderPendentes(); toast("Aprovada! Já está no mural.");
+    }));
+    $$("[data-recusar]", el).forEach(b => b.addEventListener("click", async () => {
+      if (!confirm("Recusar e apagar esta publicação?")) return;
+      try { await DB.remove("muralPendente", b.dataset.recusar); } catch (e) { toast("Não foi possível. Verifique a internet."); return; }
+      renderPendentes(); toast("Publicação recusada.");
+    }));
+  }
+
   async function renderDenuncias() {
     const el = $("#lista-denuncias"); let den = [];
     try { den = await DB.list("denuncias"); } catch (e) {}
@@ -1865,6 +2185,7 @@
       <div><b>${feedback.length}</b><span>avaliações</span></div>
       <div><b id="admin-n-den">…</b><span>denúncias</span></div>
       <div class="n-adotado"><b>${media}</b><span>nota média</span></div>`;
+    renderPendentes();
     renderDenuncias().then(n => { const b = $("#admin-n-den"); if (b) b.textContent = n; });
     $("#admin-especies").textContent = Object.keys(ESPECIES).map(e => `${ESPECIES[e].plural}: ${animais.filter(a => espId(a) === e).length}`).join("   |   ");
     tabela($("#tb-acessos"), COLS.acessos, acessos);

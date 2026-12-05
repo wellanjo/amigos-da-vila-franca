@@ -741,3 +741,41 @@ body.contraste .tag-novo, body.contraste small.tag-novo { background: #000; colo
 .idiomas-rodape { margin-top: .8rem; }
 body.contraste .idioma-btn { background: #000; color: #ff0; border-color: #ff0; }
 body.contraste .idioma-btn.ativo { background: #ff0; color: #000; }
+
+/* ---------- foto em tela cheia ---------- */
+.foto-zoom { position: relative; display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: zoom-in; font: inherit; color: inherit; }
+.foto-zoom.ficha-foto-btn { width: auto; margin: 0 auto; }
+.ficha-foto-btn img { width: 220px; height: 220px; object-fit: cover; border-radius: 50%; border: 7px solid #fff; box-shadow: 0 8px 24px rgba(18,60,140,.25); display: block; }
+.foto-zoom .lupa { position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--azul-esc, #163a7a);
+  display: grid; place-items: center; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.ficha-foto-btn .lupa { right: 6px; bottom: 14px; }
+.foto-zoom .lupa .ic { width: 22px; height: 22px; }
+.foto-zoom:focus-visible { outline: 4px solid var(--laranja, #f07a12); outline-offset: 3px; border-radius: 12px; }
+body.visor-on { overflow: hidden; }
+.visor { position: fixed; inset: 0; z-index: 3000; background: #0b1020; display: flex; flex-direction: column; }
+.visor[hidden] { display: none; }
+.visor-palco { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+#visor-img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; user-select: none; -webkit-user-drag: none; will-change: transform; }
+.visor-fechar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 2; width: 52px; height: 52px; border-radius: 50%;
+  border: 0; background: #fff; color: #14213d; font-size: 34px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.visor-fechar:focus-visible { outline: 4px solid var(--laranja, #f07a12); outline-offset: 3px; }
+.visor-dica { margin: 0; padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 14px); text-align: center; color: #d7deea; font-size: .9rem; }
+.visor-acoes { display: flex; justify-content: center; padding: 0 16px 6px; }
+.visor-acoes[hidden] { display: none; }
+.visor-acao { min-width: 240px; }
+
+
+/* ---------- contato do animal ---------- */
+.link-btn { background: none; border: 0; padding: 4px 0; margin: 2px 0 4px; color: var(--azul, #1f6fe0); font: 700 .95rem var(--f-texto, inherit); text-decoration: underline; cursor: pointer; text-align: left; }
+.link-btn[hidden] { display: none; }
+label small { font-weight: 600; color: var(--suave, #6b7488); }
+.acoes .btn-whats { grid-column: 1 / -1; }
+.btn-adotar { font-size: 1.1rem; padding-top: 14px; padding-bottom: 14px; }
+
+/* ---------- mural com aprovação ---------- */
+.tag-analise { display: inline-block; margin-left: .35rem; background: #f6c343; color: #3a2a00; border-radius: 8px; padding: .05rem .5rem; font-weight: 800; font-size: .72rem; vertical-align: middle; }
+.mural-card.pendente { border: 2px dashed #f6c343; }
+#mural-meus { margin: 6px 0 14px; }
+.sub-tit { font-size: 1.05rem; margin: 10px 0 8px; color: var(--azul-esc, #163a7a); }
+#mural-pend-admin { background: #fff6d6; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+body.contraste .tag-analise { background: #000; color: #ff0; }

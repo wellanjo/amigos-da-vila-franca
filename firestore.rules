@@ -79,6 +79,16 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Mural com aprovação: qualquer morador envia uma sugestão; ela fica guardada
+    // aqui e só o administrador (e quem enviou) consegue ver. Ao aprovar, o
+    // administrador publica no mural e apaga daqui.
+    match /muralPendente/{id} {
+      allow create: if criaComoEu();
+      allow read: if ehAdmin() || ehDono();
+      allow delete: if ehAdmin() || ehDono();
+      allow update: if false;
+    }
+
     // Jogos: o ranking mostra só "Maria S.". Cada resultado fica na conta de quem jogou.
     match /quiz/{id}   { allow read: if logado(); allow create: if criaComoEu(); allow update, delete: if ehAdmin(); }
     match /placar/{id} { allow read: if logado(); allow create: if criaComoEu(); allow update, delete: if ehAdmin(); }

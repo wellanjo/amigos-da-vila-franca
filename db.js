@@ -3,7 +3,7 @@
 //  - Modo "comunidade": Firebase Firestore, banco de dados na nuvem (dados compartilhados
 //    entre todos os celulares). Ativado quando FIREBASE_CONFIG existe.
 //  - Modo "demonstração": armazenamento do próprio navegador (dados só neste aparelho).
-//  Coleções: usuarios, animais, perdidos, contatos, mural, denuncias, acessos, convites, feedback, quiz e placar
+//  Coleções: usuarios, animais, perdidos, contatos, mural, muralPendente, denuncias, acessos, convites, feedback, quiz e placar
 // =============================================================
 (function () {
   const FB_VER = "10.12.2";
@@ -47,6 +47,7 @@
     async remove(col, id) {
       this._set(col, this._get(col).filter(d => d.id !== id));
     },
+    async listOnde(col, campo, valor) { return this._get(col).filter(d => d[campo] === valor); },
     // lê um documento pelo id (ou null)
     async get(col, id) { return this._get(col).find(d => d.id === id) || null; },
     // grava um documento com id escolhido (cria ou substitui)
@@ -70,6 +71,10 @@
     },
     async list(col) {
       const snap = await this.fs.collection(col).get();
+      return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    },
+    async listOnde(col, campo, valor) {
+      const snap = await this.fs.collection(col).where(campo, "==", valor).get();
       return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     },
     async add(col, obj) {
@@ -106,6 +111,9 @@
     // conta Google conectada (só no modo comunidade): { uid, email, nome } ou null
     conta: null,
     list(c) { return this.impl.list(c); },
+    // Só os registros que a própria pessoa criou (as regras do servidor exigem esse filtro
+    // em coleções privadas, como as publicações do mural aguardando aprovação).
+    listMeus(c) { return this.conta ? this.impl.listOnde(c, "criadoPorUid", this.conta.uid) : this.impl.list(c); },
     // Todo registro novo leva o "dono" (criadoPorUid). As regras do servidor usam isso
     // para deixar só o dono (ou o administrador) editar ou apagar.
     add(c, o) {
