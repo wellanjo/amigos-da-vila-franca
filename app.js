@@ -88,7 +88,7 @@
     return "Outro";
   }
 
-  const ic = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const ic = id => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
   const silhueta = a => `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${esp(a).icone}"/></svg>`;
   const semFoto = (a, cls = "") => `<div class="sem-foto sf-${espId(a)} ${cls}" aria-hidden="true">${silhueta(a)}</div>`;
   const statusTag = st => `<span class="status s-${st}">${(STATUS[st] || STATUS.rua).txt}</span>`;
@@ -320,6 +320,7 @@
   function aplicarPrefs() {
     document.documentElement.style.setProperty("--escala", store.get("escala", 1));
     document.body.classList.toggle("contraste", !!store.get("contraste", false));
+    const bc = $("#btn-contraste"); if (bc) bc.setAttribute("aria-pressed", String(!!store.get("contraste", false)));
   }
   $("#btn-acess").addEventListener("click", () => {
     const m = $("#acess-menu"); m.hidden = !m.hidden;
@@ -333,6 +334,15 @@
   $("#btn-contraste").addEventListener("click", () => {
     store.set("contraste", !store.get("contraste", false)); aplicarPrefs();
   });
+  // Libras (VLibras): só em português. Ligar ou desligar recarrega a tela,
+  // porque o VLibras precisa começar junto com o app (veja libras.js).
+  if (window.Libras && window.Libras.disponivel) {
+    const bl = $("#btn-libras");
+    bl.hidden = false; $("#libras-dica").hidden = false;
+    bl.setAttribute("aria-pressed", String(window.Libras.ligado));
+    bl.textContent = window.Libras.ligado ? "Desligar Libras" : "Ligar Libras";
+    bl.addEventListener("click", () => window.Libras.alternar());
+  }
 
   // ---------- convite de amigos (indicação) ----------
   // Se o app foi aberto por um link com ?convite=Nome, guarda quem convidou.
@@ -675,7 +685,8 @@
     if (nome === "medalhas") renderMedalhas();
     if (nome === "admin") renderTelaAdmin();
     if (nome === "perfil") renderMeuPerfil();
-    $("#main").focus({ preventScroll: true });
+    // o leitor de tela (TalkBack) anuncia o nome da tela nova
+    $("#titulo").focus({ preventScroll: true });
   }
   window.addEventListener("hashchange", rotear);
   $("#btn-voltar").addEventListener("click", () => history.length > 1 ? history.back() : (location.hash = "inicio"));
@@ -856,14 +867,14 @@
     }, 50);
   }
   $$("[data-esp-mapa]").forEach(b => b.addEventListener("click", () => {
-    $$("[data-esp-mapa]").forEach(x => x.classList.toggle("ativo", x === b));
-    filtroEspMapa = b.dataset.espMapa; renderMapa();
+    $$("[data-esp-mapa]").forEach(x => { x.classList.toggle("ativo", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    filtroEspMapa = b.dataset.espMapa; $("#mapa-lista").href = "#lista/" + filtroEspMapa; renderMapa();
   }));
 
   // ---------- lista ----------
   const TINTS = ["t-azul", "t-rosa", "t-amarelo", "t-verde"];
   function cardAnimal(a, i = 0) {
-    const foto = a.foto ? `<img src="${a.foto}" alt="Foto de ${esc(nomeDe(a))}" loading="lazy">` : semFoto(a);
+    const foto = a.foto ? `<img src="${a.foto}" alt="" loading="lazy">` : semFoto(a);
     return `<li><a class="card ${TINTS[i % 4]}" href="#ficha/${a.id}">
       ${foto}
       <div class="card-txt"><span class="card-nome">${esc(nomeDe(a))}<small class="tag-esp">${esp(a).nome}</small>${a.exemplo ? '<small class="tag-ex">exemplo</small>' : ""}${ehNovo(a, chaveAnimal(a)) ? tagNovo : ""}</span>
@@ -1939,7 +1950,7 @@
       b.hidden = !this.telaJogo;
       b.setAttribute("aria-pressed", String(this.on));
       b.setAttribute("aria-label", this.on ? "Desligar som dos jogos" : "Ligar som dos jogos");
-      b.innerHTML = `<svg class="ic"><use href="#i-${this.on ? "som" : "mudo"}"/></svg>`;
+      b.innerHTML = `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${this.on ? "som" : "mudo"}"/></svg>`;
     },
     entrarTela(nome) {
       this.telaJogo = TELAS_SOM.includes(nome);

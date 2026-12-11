@@ -117,9 +117,9 @@
       <img class="login-banner" src="img/banner.jpg" alt="" width="784" height="330">
       <p>Cães, gatos e aves do bairro, cuidados por quem mora aqui.</p>
       <ul class="login-recursos">
-        <li><span class="lr-ic lr-1"><svg class="ic"><use href="#i-camera"/></svg></span>Cadastre animais de rua</li>
-        <li><span class="lr-ic lr-2"><svg class="ic"><use href="#i-search"/></svg></span>Ache animais perdidos</li>
-        <li><span class="lr-ic lr-3"><svg class="ic"><use href="#i-heart"/></svg></span>Peça ajuda rápido</li>
+        <li><span class="lr-ic lr-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>Cadastre animais de rua</li>
+        <li><span class="lr-ic lr-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>Ache animais perdidos</li>
+        <li><span class="lr-ic lr-3"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></span>Peça ajuda rápido</li>
       </ul>
     </div>
     <form id="login-form" class="login-form" novalidate>
@@ -174,17 +174,19 @@
   <!-- ================= APP ================= -->
   <div id="app" hidden>
     <header class="topbar">
-      <button class="icon-btn" id="btn-voltar" aria-label="Voltar" hidden><svg class="ic"><use href="#i-back"/></svg></button>
+      <button class="icon-btn" id="btn-voltar" aria-label="Voltar" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg></button>
       <img class="topbar-logo" src="img/logo.png" alt="" width="40" height="40">
-      <h1 id="titulo">Amigos da Vila Franca</h1>
-      <button class="icon-btn" id="btn-som" type="button" hidden aria-pressed="false" aria-label="Ligar som dos jogos"><svg class="ic"><use href="#i-mudo"/></svg></button>
-      <button class="icon-btn" id="btn-acess" aria-label="Tamanho da letra e contraste" aria-expanded="false"><span class="aa" aria-hidden="true">Aa</span></button>
+      <h1 id="titulo" tabindex="-1">Amigos da Vila Franca</h1>
+      <button class="icon-btn" id="btn-som" type="button" hidden aria-pressed="false" aria-label="Ligar som dos jogos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mudo"/></svg></button>
+      <button class="icon-btn" id="btn-acess" aria-label="Tamanho da letra, contraste e Libras" aria-expanded="false"><span class="aa" aria-hidden="true">Aa</span></button>
     </header>
 
     <div id="acess-menu" class="acess-menu" hidden>
       <button class="btn btn-sm" data-fonte="-1">Letra menor</button>
       <button class="btn btn-sm" data-fonte="1">Letra maior</button>
-      <button class="btn btn-sm" id="btn-contraste">Alto contraste</button>
+      <button class="btn btn-sm" id="btn-contraste" aria-pressed="false">Alto contraste</button>
+      <button class="btn btn-sm" id="btn-libras" aria-pressed="false" hidden>Libras</button>
+      <p class="hint acess-libras-dica" id="libras-dica" hidden>Ao ligar, aparece o botão de mãos no canto da tela: toque nele e depois em um texto para ver a tradução em Libras. Precisa de internet.</p>
     </div>
 
     <div id="modo-banner" class="banner" hidden></div>
@@ -196,9 +198,9 @@
         <div class="hero">
           <img class="hero-img" src="img/banner.jpg" alt="Amigos da Vila Franca" width="784" height="330">
           <div class="hero-corpo">
-            <p class="hero-ola">Olá, <span id="ola-nome"></span>! <a class="hero-med" href="#medalhas"><svg class="ic"><use href="#i-medal"/></svg><span id="hero-medalhas">1/10</span></a></p>
+            <p class="hero-ola">Olá, <span id="ola-nome"></span>! <a class="hero-med" href="#medalhas"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-medal"/></svg><span id="hero-medalhas">1/10</span></a></p>
             <h2 class="hero-titulo">Viu um animal na rua? Cadastre em um minuto.</h2>
-            <a class="btn btn-laranja btn-big" href="#cadastrar"><svg class="ic"><use href="#i-camera"/></svg>Cadastrar um animal</a>
+            <a class="btn btn-laranja btn-big" href="#cadastrar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>Cadastrar um animal</a>
           </div>
         </div>
 
@@ -212,9 +214,9 @@
         <div id="convite-home"></div>
 
         <a class="perdidos-banner" href="#perdidos">
-          <span class="perdidos-ic"><svg class="ic"><use href="#i-search"/></svg></span>
+          <span class="perdidos-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
           <span><strong>Animais perdidos</strong><small id="conta-perdidos">Perdeu ou achou um animal?</small></span>
-          <svg class="ic chev"><use href="#i-chev"/></svg>
+          <svg class="ic chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg>
         </a>
 
         <div class="placar" id="stats"></div>
@@ -222,13 +224,13 @@
         <div id="urgentes"></div>
 
         <nav class="menu" aria-label="Seções do app">
-          <a class="t-azul" href="#mapa"><span class="menu-ic"><svg class="ic"><use href="#i-map"/></svg></span><strong>Mapa do bairro</strong><small>Onde cada animal fica</small></a>
-          <a class="t-amarelo" href="#lista"><span class="menu-ic"><svg class="ic"><use href="#i-paw"/></svg></span><strong>Todos os animais</strong><small>Busque por nome ou rua</small></a>
-          <a class="t-rosa" href="#contatos"><span class="menu-ic"><svg class="ic"><use href="#i-heart"/></svg></span><strong>Ajuda e telefones</strong><small>ONGs, SAMU, prefeitura</small></a>
-          <a class="t-verde" href="#dicas"><span class="menu-ic"><svg class="ic"><use href="#i-book"/></svg></span><strong>Cuidados e adoção</strong><small>Cães, gatos e aves</small></a>
-          <a class="t-amarelo full" href="#jogos"><span class="menu-ic"><svg class="ic"><use href="#i-game"/></svg></span><strong>Jogos e medalhas</strong><small>Quiz, monte seu vira-lata e conquistas</small></a>
-          <a class="t-azul full" href="#mural"><span class="menu-ic"><svg class="ic"><use href="#i-megaphone"/></svg></span><strong>Mural do bairro</strong><small>Campanhas, adoção e alertas</small></a>
-          <a class="t-lilas full" href="#avaliar"><span class="menu-ic"><svg class="ic"><use href="#i-star"/></svg></span><strong>Avaliar o app</strong><small>Sua opinião melhora o projeto</small></a>
+          <a class="t-azul" href="#mapa"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"/></svg></span><strong>Mapa do bairro</strong><small>Onde cada animal fica</small></a>
+          <a class="t-amarelo" href="#lista"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span><strong>Todos os animais</strong><small>Busque por nome ou rua</small></a>
+          <a class="t-rosa" href="#contatos"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></span><strong>Ajuda e telefones</strong><small>ONGs, SAMU, prefeitura</small></a>
+          <a class="t-verde" href="#dicas"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span><strong>Cuidados e adoção</strong><small>Cães, gatos e aves</small></a>
+          <a class="t-amarelo full" href="#jogos"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-game"/></svg></span><strong>Jogos e medalhas</strong><small>Quiz, monte seu vira-lata e conquistas</small></a>
+          <a class="t-azul full" href="#mural"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-megaphone"/></svg></span><strong>Mural do bairro</strong><small>Campanhas, adoção e alertas</small></a>
+          <a class="t-lilas full" href="#avaliar"><span class="menu-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></span><strong>Avaliar o app</strong><small>Sua opinião melhora o projeto</small></a>
         </nav>
         <p class="rodape-links"><a href="#perfil">Meu cadastro</a> <span aria-hidden="true">|</span> <a href="privacidade.html">Privacidade</a> <span aria-hidden="true">|</span> <button class="link" id="btn-sair">Sair</button></p>
       </section>
@@ -246,8 +248,8 @@
           <div class="foto-box">
             <img id="foto-preview" alt="" hidden>
             <div class="foto-acoes">
-              <label class="foto-btn" for="foto-cam"><svg class="ic"><use href="#i-camera"/></svg><span>Tirar foto</span></label>
-              <label class="foto-btn foto-btn-gal" for="foto-gal"><svg class="ic"><use href="#i-image"/></svg><span>Escolher da galeria</span></label>
+              <label class="foto-btn" for="foto-cam"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>Tirar foto</span></label>
+              <label class="foto-btn foto-btn-gal" for="foto-gal"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><span>Escolher da galeria</span></label>
             </div>
             <input id="foto-cam" type="file" accept="image/*" capture="environment" class="sr-only" data-foto="cadastro">
             <input id="foto-gal" type="file" accept="image/*" class="sr-only" data-foto="cadastro">
@@ -301,7 +303,7 @@
 
           <div class="grupo">
             <p class="grupo-titulo" id="lbl-onde">Onde ele costuma ficar?</p>
-            <button type="button" class="btn btn-outline btn-big" id="btn-gps"><svg class="ic"><use href="#i-gps"/></svg>Usar minha localização</button>
+            <button type="button" class="btn btn-outline btn-big" id="btn-gps"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gps"/></svg>Usar minha localização</button>
             <p class="hint">Ou toque no mapa para marcar o ponto.</p>
             <div id="mini-mapa" class="mini-mapa" role="application" aria-label="Mapa para marcar a localização"></div>
             <p id="coord-txt" class="hint" aria-live="polite">Nenhum ponto marcado.</p>
@@ -325,10 +327,10 @@
       <!-- MAPA -->
       <section data-tela="mapa" aria-label="Mapa dos animais" hidden>
         <div class="filtros" role="group" aria-label="Mostrar no mapa">
-          <button class="chip ativo" data-esp-mapa="">Todos</button>
-          <button class="chip" data-esp-mapa="cao">Cães</button>
-          <button class="chip" data-esp-mapa="gato">Gatos</button>
-          <button class="chip" data-esp-mapa="ave">Aves</button>
+          <button class="chip ativo" data-esp-mapa="" aria-pressed="true">Todos</button>
+          <button class="chip" data-esp-mapa="cao" aria-pressed="false">Cães</button>
+          <button class="chip" data-esp-mapa="gato" aria-pressed="false">Gatos</button>
+          <button class="chip" data-esp-mapa="ave" aria-pressed="false">Aves</button>
         </div>
         <div class="legenda" aria-hidden="true">
           <span><i class="dot st-rua"></i>Na rua</span>
@@ -336,14 +338,16 @@
           <span><i class="dot st-adocao"></i>Adoção</span>
           <span><i class="dot st-adotado"></i>Adotado</span>
         </div>
-        <div id="mapa" class="mapa-grande"></div>
+        <a class="btn btn-outline mapa-lista" id="mapa-lista" href="#lista/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg>Ver em lista</a>
+        <p class="hint">Usa leitor de tela? A lista mostra os mesmos animais, com a rua e a situação de cada um.</p>
+        <div id="mapa" class="mapa-grande" role="region" aria-label="Mapa dos animais"></div>
         <p class="hint">Toque em um marcador para ver a ficha do cão.</p>
       </section>
 
       <!-- LISTA -->
       <section data-tela="lista" aria-label="Animais do bairro" hidden>
         <div class="abas-esp" role="group" aria-label="Escolher espécie">
-          <button data-esp="" class="ativo"><span class="aba-todos"><svg class="ic"><use href="#i-paw"/></svg></span>Todos</button>
+          <button data-esp="" class="ativo"><span class="aba-todos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span>Todos</button>
           <button data-esp="cao"><img src="img/cat-cao.png" alt="" width="64" height="64">Cães</button>
           <button data-esp="gato"><img src="img/cat-gato.png" alt="" width="64" height="64">Gatos</button>
           <button data-esp="ave"><img src="img/cat-ave.png" alt="" width="64" height="64">Aves</button>
@@ -371,13 +375,13 @@
       <!-- PERDIDOS -->
       <section data-tela="perdidos" aria-label="Animais perdidos" hidden>
         <div class="abas-perd" role="group" aria-label="Tipo de anúncio">
-          <button class="aba-perd ativo" data-perd="perdido"><svg class="ic"><use href="#i-search"/></svg><strong>Donos procurando</strong><small id="n-perdido">0</small></button>
-          <button class="aba-perd" data-perd="achado"><svg class="ic"><use href="#i-heart"/></svg><strong>Achados na rua</strong><small id="n-achado">0</small></button>
-          <button class="aba-perd" data-perd="encontrado"><svg class="ic"><use href="#i-home"/></svg><strong>Reencontrados</strong><small id="n-encontrado">0</small></button>
+          <button class="aba-perd ativo" data-perd="perdido"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><strong>Donos procurando</strong><small id="n-perdido">0</small></button>
+          <button class="aba-perd" data-perd="achado"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><strong>Achados na rua</strong><small id="n-achado">0</small></button>
+          <button class="aba-perd" data-perd="encontrado"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><strong>Reencontrados</strong><small id="n-encontrado">0</small></button>
         </div>
         <p class="intro" id="perd-intro">Moradores que perderam seu animal. Se você viu algum, toque em “Vi este animal” e avise a família pelo WhatsApp.</p>
         <details class="box perd-novo" id="perd-novo">
-          <summary><svg class="ic"><use href="#i-plus"/></svg><span id="perd-summary">Perdi meu animal</span></summary>
+          <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span id="perd-summary">Perdi meu animal</span></summary>
           <form id="form-perdido" novalidate>
             <fieldset class="chips tipo-anuncio">
               <legend>O que aconteceu?</legend>
@@ -393,8 +397,8 @@
             <div class="foto-box">
               <img id="perd-preview" alt="" hidden>
               <div class="foto-acoes">
-                <label class="foto-btn foto-btn-sm" for="perd-cam"><svg class="ic"><use href="#i-camera"/></svg><span>Tirar foto</span></label>
-                <label class="foto-btn foto-btn-sm foto-btn-gal" for="perd-gal"><svg class="ic"><use href="#i-image"/></svg><span>Escolher da galeria</span></label>
+                <label class="foto-btn foto-btn-sm" for="perd-cam"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>Tirar foto</span></label>
+                <label class="foto-btn foto-btn-sm foto-btn-gal" for="perd-gal"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><span>Escolher da galeria</span></label>
               </div>
               <input id="perd-cam" type="file" accept="image/*" capture="environment" class="sr-only" data-foto="perdido">
               <input id="perd-gal" type="file" accept="image/*" class="sr-only" data-foto="perdido">
@@ -407,7 +411,7 @@
             <input id="p-data" name="dataSumiu" type="date">
             <label for="p-local" id="lbl-p-local">Onde foi visto pela última vez?</label>
             <input id="p-local" name="ultimoLocal" placeholder="Ex.: Av. Jacob Valenga, perto do posto">
-            <button type="button" class="btn btn-sm btn-outline" id="perd-gps"><svg class="ic"><use href="#i-gps"/></svg>Usar minha localização</button>
+            <button type="button" class="btn btn-sm btn-outline" id="perd-gps"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gps"/></svg>Usar minha localização</button>
             <p class="hint" id="perd-gps-txt" aria-live="polite"></p>
             <label for="p-tel">Seu WhatsApp com DDD</label>
             <input id="p-tel" name="telefone" inputmode="tel" placeholder="41 99999-9999">
@@ -427,7 +431,7 @@
       <section data-tela="mural" aria-label="Mural do bairro" hidden>
         <p class="intro">Campanhas, feiras de adoção, alertas e avisos do projeto. Toque em Compartilhar para mandar no WhatsApp.</p>
         <details class="box perd-novo" id="mural-admin" hidden>
-          <summary><svg class="ic"><use href="#i-plus"/></svg><span id="mural-sum">Nova publicação</span></summary>
+          <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span id="mural-sum">Nova publicação</span></summary>
           <p class="hint" id="mural-aviso-aprov" hidden>Sua publicação passa pela aprovação do administrador antes de aparecer para todos.</p>
           <form id="form-mural" novalidate>
             <label for="m-tipo">Tipo</label>
@@ -448,8 +452,8 @@
             <div class="foto-box">
               <img id="mural-preview" alt="" hidden>
               <div class="foto-acoes">
-                <label class="foto-btn foto-btn-sm" for="mural-cam"><svg class="ic"><use href="#i-camera"/></svg><span>Tirar foto</span></label>
-                <label class="foto-btn foto-btn-sm foto-btn-gal" for="mural-gal"><svg class="ic"><use href="#i-image"/></svg><span>Escolher da galeria</span></label>
+                <label class="foto-btn foto-btn-sm" for="mural-cam"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>Tirar foto</span></label>
+                <label class="foto-btn foto-btn-sm foto-btn-gal" for="mural-gal"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><span>Escolher da galeria</span></label>
               </div>
               <input id="mural-cam" type="file" accept="image/*" capture="environment" class="sr-only" data-foto="mural">
               <input id="mural-gal" type="file" accept="image/*" class="sr-only" data-foto="mural">
@@ -477,31 +481,31 @@
       <section data-tela="jogos" aria-label="Jogos" hidden>
         <div class="jogos-topo">
           <p class="intro">Aprenda brincando e ganhe medalhas ajudando os animais do bairro.</p>
-          <a class="medalhas-resumo" href="#medalhas"><svg class="ic"><use href="#i-medal"/></svg><span><strong id="med-resumo">1 de 10 medalhas</strong><span class="barra"><span id="med-barra"></span></span></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+          <a class="medalhas-resumo" href="#medalhas"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-medal"/></svg><span><strong id="med-resumo">1 de 10 medalhas</strong><span class="barra"><span id="med-barra"></span></span></span><svg class="ic chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></a>
         </div>
         <div class="jogos-lista">
           <a class="jogo-card jc-quiz" href="#quiz">
-            <span class="jogo-ic"><svg class="ic"><use href="#i-quiz"/></svg></span>
+            <span class="jogo-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg></span>
             <span><strong>Quiz Tutor Responsável</strong><small>Mais de 100 perguntas sobre cães, gatos e aves: 10 sorteadas por partida</small><em id="quiz-recorde"></em></span>
           </a>
           <a class="jogo-card jc-vira" href="#viralata">
-            <span class="jogo-ic"><svg class="ic"><use href="#i-brush"/></svg></span>
+            <span class="jogo-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-brush"/></svg></span>
             <span><strong>Monte seu vira-lata</strong><small>Escolha cor, orelhas, coleira e acessório</small></span>
           </a>
           <a class="jogo-card jc-sdk" href="#sudoku">
-            <span class="jogo-ic"><svg class="ic"><use href="#i-grid"/></svg></span>
+            <span class="jogo-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"/></svg></span>
             <span><strong>Sudoku de Animais</strong><small>Não repita o bicho na linha, na coluna nem no quadrado</small></span>
           </a>
           <a class="jogo-card jc-gtn" href="#gatinhos">
-            <span class="jogo-ic"><svg class="ic" viewBox="0 0 64 64"><use href="#i-papagaio"/></svg></span>
+            <span class="jogo-ic"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><use href="#i-papagaio"/></svg></span>
             <span><strong>Bichos da Vila</strong><small>Um bichinho por linha, coluna e cor, sem encostar um no outro</small></span>
           </a>
           <a class="jogo-card jc-rk" href="#ranking">
-            <span class="jogo-ic"><svg class="ic"><use href="#i-medal"/></svg></span>
+            <span class="jogo-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-medal"/></svg></span>
             <span><strong>Ranking dos jogos</strong><small>Veja quem está no topo entre todos os vizinhos</small></span>
           </a>
           <a class="jogo-card jc-med" href="#medalhas">
-            <span class="jogo-ic"><svg class="ic"><use href="#i-medal"/></svg></span>
+            <span class="jogo-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-medal"/></svg></span>
             <span><strong>Minhas medalhas</strong><small>Conquistas de quem ajuda os animais</small></span>
           </a>
         </div>
@@ -525,10 +529,10 @@
           <input id="vira-nome" maxlength="16" value="Caramelo">
           <div id="vira-escolhas"></div>
           <div class="vira-botoes">
-            <button class="btn" id="vira-sortear" type="button"><svg class="ic"><use href="#i-gps"/></svg>Sortear</button>
-            <button class="btn btn-laranja" id="vira-salvar" type="button"><svg class="ic"><use href="#i-download"/></svg>Salvar imagem</button>
+            <button class="btn" id="vira-sortear" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gps"/></svg>Sortear</button>
+            <button class="btn btn-laranja" id="vira-salvar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Salvar imagem</button>
           </div>
-          <a class="btn btn-outline btn-big" id="vira-share" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>Contar no WhatsApp</a>
+          <a class="btn btn-outline btn-big" id="vira-share" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Contar no WhatsApp</a>
           <details class="box sdk-regras"><summary>Como jogar</summary>
             <p>Dê um nome e escolha a cor do pelo, as orelhas, a mancha, a coleira, o acessório e a carinha. O desenho muda na hora.</p>
             <p>“Sortear” monta um vira-lata aleatório. “Salvar imagem” guarda a figura no celular para você mostrar ou usar de foto.</p>
@@ -544,14 +548,14 @@
           <button class="chip" data-sdk-nivel="medio" type="button">Médio 6×6</button>
           <button class="chip" data-sdk-nivel="dificil" type="button">Difícil 6×6</button>
         </div>
-        <div class="sdk-placa"><span id="sdk-info"></span><span class="sdk-relogio"><svg class="ic"><use href="#i-clock"/></svg><span id="sdk-tempo">0:00</span></span></div>
+        <div class="sdk-placa"><span id="sdk-info"></span><span class="sdk-relogio"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span id="sdk-tempo">0:00</span></span></div>
         <div class="sdk-tab" id="sdk-tab" role="grid" aria-label="Tabuleiro"></div>
         <p class="hint sdk-dica" id="sdk-dica-txt" aria-live="polite"></p>
         <div class="sdk-paleta" id="sdk-paleta"></div>
         <div class="sdk-botoes">
-          <button class="btn btn-sm" id="sdk-apagar" type="button"><svg class="ic"><use href="#i-edit"/></svg>Apagar</button>
-          <button class="btn btn-sm" id="sdk-ajuda" type="button"><svg class="ic"><use href="#i-quiz"/></svg>Dica</button>
-          <button class="btn btn-sm" id="sdk-novo" type="button"><svg class="ic"><use href="#i-plus"/></svg>Novo jogo</button>
+          <button class="btn btn-sm" id="sdk-apagar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-edit"/></svg>Apagar</button>
+          <button class="btn btn-sm" id="sdk-ajuda" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg>Dica</button>
+          <button class="btn btn-sm" id="sdk-novo" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Novo jogo</button>
         </div>
         <div class="sdk-fim" id="sdk-fim" hidden></div>
         <details class="box sdk-regras"><summary>Como jogar</summary>
@@ -568,7 +572,7 @@
           <button class="chip" data-gtn-nivel="medio" type="button">Médio 6×6</button>
           <button class="chip" data-gtn-nivel="dificil" type="button">Difícil 7×7</button>
         </div>
-        <div class="sdk-placa"><span id="gtn-info"></span><span class="gtn-vidas" id="gtn-vidas"></span><span class="sdk-relogio"><svg class="ic"><use href="#i-clock"/></svg><span id="gtn-tempo">0:00</span></span></div>
+        <div class="sdk-placa"><span id="gtn-info"></span><span class="gtn-vidas" id="gtn-vidas"></span><span class="sdk-relogio"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span id="gtn-tempo">0:00</span></span></div>
                 <div class="gtn-pecas" id="gtn-pecas" role="group" aria-label="Escolha seu bichinho"></div>
         <div class="gtn-tab" id="gtn-tab" role="grid" aria-label="Tabuleiro dos bichos"></div>
         <div class="gtn-modos" role="group" aria-label="O que o toque faz">
@@ -577,8 +581,8 @@
         </div>
         <label class="gtn-auto"><input type="checkbox" id="gtn-auto"> Marcar X automático onde não pode ter bichinho</label>
         <div class="sdk-botoes">
-          <button class="btn btn-sm" id="gtn-limpar" type="button"><svg class="ic"><use href="#i-edit"/></svg>Limpar X</button>
-          <button class="btn btn-sm" id="gtn-novo" type="button"><svg class="ic"><use href="#i-plus"/></svg>Novo jogo</button>
+          <button class="btn btn-sm" id="gtn-limpar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-edit"/></svg>Limpar X</button>
+          <button class="btn btn-sm" id="gtn-novo" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Novo jogo</button>
         </div>
         <div class="sdk-fim" id="gtn-fim" hidden></div>
         <details class="box sdk-regras"><summary>Como jogar</summary>
@@ -624,13 +628,13 @@
       <section data-tela="contatos" aria-label="Ajuda e telefones" hidden>
         <h2 class="sec-tit">Telefones úteis</h2>
         <ul class="tels">
-          <li><a href="tel:192" class="tel tel-urg"><span class="tel-num">192</span><span><strong>SAMU</strong><small>Emergência médica (pessoas)</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
-          <li><a href="tel:193" class="tel tel-urg"><span class="tel-num">193</span><span><strong>Bombeiros e SIATE</strong><small>Incêndio, resgate e acidentes com vítimas</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
-          <li><a href="tel:190" class="tel tel-urg"><span class="tel-num">190</span><span><strong>Polícia Militar</strong><small>Inclusive maus-tratos em andamento</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
-          <li><a href="tel:+554135903500" class="tel"><span><strong>Prefeitura de Piraquara</strong><small>(41) 3590-3500 · Av. Getúlio Vargas, 1990</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
-          <li><a href="tel:+554135903758" class="tel"><span><strong>UBS Tia Tiana</strong><small>(41) 3590-3758 · Av. Antônio Meireles Sobrinho, Vila Susi</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
-          <li><a href="tel:+554135903939" class="tel"><span><strong>CMEI Felipe Zellner da Silva</strong><small>(41) 3590-3939 · Rua Elpídio Scheved, 68, Vila Franca</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
-          <li><a href="tel:+5541987421828" class="tel"><span><strong>Defesa Civil de Piraquara (24h)</strong><small>(41) 98742-1828 · enchentes, quedas de árvore</small></span><svg class="ic"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:192" class="tel tel-urg"><span class="tel-num">192</span><span><strong>SAMU</strong><small>Emergência médica (pessoas)</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:193" class="tel tel-urg"><span class="tel-num">193</span><span><strong>Bombeiros e SIATE</strong><small>Incêndio, resgate e acidentes com vítimas</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:190" class="tel tel-urg"><span class="tel-num">190</span><span><strong>Polícia Militar</strong><small>Inclusive maus-tratos em andamento</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:+554135903500" class="tel"><span><strong>Prefeitura de Piraquara</strong><small>(41) 3590-3500 · Av. Getúlio Vargas, 1990</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:+554135903758" class="tel"><span><strong>UBS Tia Tiana</strong><small>(41) 3590-3758 · Av. Antônio Meireles Sobrinho, Vila Susi</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:+554135903939" class="tel"><span><strong>CMEI Felipe Zellner da Silva</strong><small>(41) 3590-3939 · Rua Elpídio Scheved, 68, Vila Franca</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
+          <li><a href="tel:+5541987421828" class="tel"><span><strong>Defesa Civil de Piraquara (24h)</strong><small>(41) 98742-1828 · enchentes, quedas de árvore</small></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a></li>
         </ul>
         <p class="hint">Números conferidos no site da Prefeitura de Piraquara em outubro de 2026.</p>
         <h2 class="sec-tit">ONGs e protetores</h2>
@@ -639,7 +643,7 @@
         <p class="hint" id="contato-so-admin">Conhece uma ONG, protetor ou clínica que ajuda os animais da região? Fale com o administrador do projeto para incluir aqui (só com autorização da pessoa ou entidade).</p>
         <!-- só o administrador adiciona, edita e apaga contatos -->
         <details class="box" id="contato-admin" hidden>
-          <summary><svg class="ic"><use href="#i-plus"/></svg><span id="contato-summary">Adicionar contato</span></summary>
+          <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span id="contato-summary">Adicionar contato</span></summary>
           <form id="form-contato" novalidate>
             <label for="c-nome">Nome da ONG ou protetor</label>
             <input id="c-nome" name="nome" required>
@@ -697,11 +701,11 @@
         <form id="form-feedback" novalidate>
           <fieldset class="estrelas">
             <legend>Que nota você dá para o app?</legend>
-            <label><input type="radio" name="nota" value="1"><span><svg class="ic"><use href="#i-star"/></svg>1</span></label>
-            <label><input type="radio" name="nota" value="2"><span><svg class="ic"><use href="#i-star"/></svg>2</span></label>
-            <label><input type="radio" name="nota" value="3"><span><svg class="ic"><use href="#i-star"/></svg>3</span></label>
-            <label><input type="radio" name="nota" value="4"><span><svg class="ic"><use href="#i-star"/></svg>4</span></label>
-            <label><input type="radio" name="nota" value="5"><span><svg class="ic"><use href="#i-star"/></svg>5</span></label>
+            <label><input type="radio" name="nota" value="1"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>1</span></label>
+            <label><input type="radio" name="nota" value="2"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>2</span></label>
+            <label><input type="radio" name="nota" value="3"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>3</span></label>
+            <label><input type="radio" name="nota" value="4"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>4</span></label>
+            <label><input type="radio" name="nota" value="5"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>5</span></label>
           </fieldset>
           <fieldset class="chips">
             <legend>Foi fácil de usar?</legend>
@@ -753,7 +757,7 @@
       <section data-tela="admin" aria-label="Painel do administrador" hidden>
         <!-- Modo comunidade (Firebase): só abre para a conta Google que estiver em ADMIN_EMAILS -->
         <div id="admin-google" class="box admin-login" hidden>
-          <h2><svg class="ic"><use href="#i-shield"/></svg>Área restrita</h2>
+          <h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg>Área restrita</h2>
           <p id="admin-google-txt"></p>
           <button class="btn btn-sm" id="btn-google-trocar" type="button">Entrar com outra conta</button>
         </div>
@@ -776,27 +780,27 @@
           <ul id="lista-denuncias" class="denuncias"></ul>
           <h2>Registro de acessos</h2>
           <div class="tabela-wrap"><table id="tb-acessos"></table></div>
-          <button class="btn btn-sm" data-export="acessos"><svg class="ic"><use href="#i-download"/></svg>Exportar acessos (CSV)</button>
+          <button class="btn btn-sm" data-export="acessos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar acessos (CSV)</button>
           <h2>Usuários cadastrados</h2>
           <p class="hint" id="admin-usuarios-hint"></p>
           <div class="tabela-wrap"><table id="tb-usuarios"></table></div>
-          <button class="btn btn-sm" data-export="usuarios"><svg class="ic"><use href="#i-download"/></svg>Exportar usuários (CSV)</button>
+          <button class="btn btn-sm" data-export="usuarios"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar usuários (CSV)</button>
           <h2>Avaliações da comunidade</h2>
           <div class="tabela-wrap"><table id="tb-feedback"></table></div>
-          <button class="btn btn-sm" data-export="feedback"><svg class="ic"><use href="#i-download"/></svg>Exportar avaliações (CSV)</button>
+          <button class="btn btn-sm" data-export="feedback"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar avaliações (CSV)</button>
           <h2>Animais cadastrados</h2>
           <div class="tabela-wrap"><table id="tb-caes"></table></div>
-          <button class="btn btn-sm" data-export="animais"><svg class="ic"><use href="#i-download"/></svg>Exportar animais (CSV)</button>
+          <button class="btn btn-sm" data-export="animais"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar animais (CSV)</button>
           <h2>Animais perdidos</h2>
           <div class="tabela-wrap"><table id="tb-perdidos"></table></div>
-          <button class="btn btn-sm" data-export="perdidos"><svg class="ic"><use href="#i-download"/></svg>Exportar perdidos (CSV)</button>
+          <button class="btn btn-sm" data-export="perdidos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar perdidos (CSV)</button>
           <h2>Resultados do quiz</h2>
           <p class="hint" id="quiz-resumo-admin"></p>
           <div class="tabela-wrap"><table id="tb-quiz"></table></div>
-          <button class="btn btn-sm" data-export="quiz"><svg class="ic"><use href="#i-download"/></svg>Exportar quiz (CSV)</button>
+          <button class="btn btn-sm" data-export="quiz"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar quiz (CSV)</button>
           <h2>Placar dos jogos de lógica</h2>
           <div class="tabela-wrap"><table id="tb-placar"></table></div>
-          <button class="btn btn-sm" data-export="placar"><svg class="ic"><use href="#i-download"/></svg>Exportar placar (CSV)</button>
+          <button class="btn btn-sm" data-export="placar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Exportar placar (CSV)</button>
           <div class="box demo-box" id="demo-box">
             <h2>Dados de demonstração</h2>
             <p>Para apresentar o app no vídeo ou nos prints antes da coleta real. Os registros ficam marcados como exemplo.</p>
@@ -809,21 +813,25 @@
 
     <nav class="bottombar" aria-label="Navegação principal">
       <div class="nav-trilho" id="nav-trilho">
-        <a href="#inicio" data-nav="inicio" style="--nc:#1f6fe0"><span class="nav-bola"><svg class="ic"><use href="#i-home"/></svg></span><span class="nav-rot">Início</span></a>
-        <a href="#cadastrar" data-nav="cadastrar" style="--nc:#f07a12"><span class="nav-bola"><svg class="ic"><use href="#i-camera"/></svg></span><span class="nav-rot">Cadastrar</span></a>
-        <a href="#mapa" data-nav="mapa" style="--nc:#0f9d8a"><span class="nav-bola"><svg class="ic"><use href="#i-map"/></svg></span><span class="nav-rot">Mapa</span></a>
-        <a href="#lista" data-nav="lista" style="--nc:#c98a12"><span class="nav-bola"><svg class="ic"><use href="#i-paw"/></svg></span><span class="nav-rot">Animais</span></a>
-        <a href="#perdidos" data-nav="perdidos" style="--nc:#d93a2b"><span class="nav-bola"><svg class="ic"><use href="#i-search"/></svg></span><span class="nav-rot">Perdidos</span></a>
-        <a href="#mural" data-nav="mural" style="--nc:#7653d6"><span class="nav-bola"><svg class="ic"><use href="#i-megaphone"/></svg></span><span class="nav-rot">Mural</span></a>
-        <a href="#jogos" data-nav="jogos" style="--nc:#e0457b"><span class="nav-bola"><svg class="ic"><use href="#i-game"/></svg></span><span class="nav-rot">Jogos</span></a>
-        <a href="#contatos" data-nav="contatos" style="--nc:#1c8a4a"><span class="nav-bola"><svg class="ic"><use href="#i-phone"/></svg></span><span class="nav-rot">Ajuda</span></a>
-        <a href="#dicas" data-nav="dicas" style="--nc:#0b7fb3"><span class="nav-bola"><svg class="ic"><use href="#i-book"/></svg></span><span class="nav-rot">Cuidados</span></a>
-        <a href="#avaliar" data-nav="avaliar" style="--nc:#b8860b"><span class="nav-bola"><svg class="ic"><use href="#i-star"/></svg></span><span class="nav-rot">Avaliar</span></a>
+        <a href="#inicio" data-nav="inicio" style="--nc:#1f6fe0"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg></span><span class="nav-rot">Início</span></a>
+        <a href="#cadastrar" data-nav="cadastrar" style="--nc:#f07a12"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span><span class="nav-rot">Cadastrar</span></a>
+        <a href="#mapa" data-nav="mapa" style="--nc:#0f9d8a"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"/></svg></span><span class="nav-rot">Mapa</span></a>
+        <a href="#lista" data-nav="lista" style="--nc:#c98a12"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span><span class="nav-rot">Animais</span></a>
+        <a href="#perdidos" data-nav="perdidos" style="--nc:#d93a2b"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span><span class="nav-rot">Perdidos</span></a>
+        <a href="#mural" data-nav="mural" style="--nc:#7653d6"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-megaphone"/></svg></span><span class="nav-rot">Mural</span></a>
+        <a href="#jogos" data-nav="jogos" style="--nc:#e0457b"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-game"/></svg></span><span class="nav-rot">Jogos</span></a>
+        <a href="#contatos" data-nav="contatos" style="--nc:#1c8a4a"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span><span class="nav-rot">Ajuda</span></a>
+        <a href="#dicas" data-nav="dicas" style="--nc:#0b7fb3"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span><span class="nav-rot">Cuidados</span></a>
+        <a href="#avaliar" data-nav="avaliar" style="--nc:#b8860b"><span class="nav-bola"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></span><span class="nav-rot">Avaliar</span></a>
       </div>
     </nav>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div vw class="enabled" hidden>
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+  </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="config.js"></script>
@@ -831,6 +839,7 @@
   <script src="quiz-perguntas.js"></script>
   <script src="idiomas.js"></script>
   <script src="i18n.js"></script>
+  <script src="libras.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

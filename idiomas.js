@@ -194,3 +194,23 @@ window.IDIOMAS_DIC = {
       `¡Hice ${p} puntos en ${tr("es", j)} (${tr("es", n)}) de la app Amigos da Vila Franca! ¿Puedes superarme?`]
   ];
 })();
+
+// ---- 1.5: TalkBack e Libras ----
+Object.assign(window.IDIOMAS_DIC.en.frases, {
+  "Ver em lista": "View as list",
+  "Usa leitor de tela? A lista mostra os mesmos animais, com a rua e a situação de cada um.": "Using a screen reader? The list shows the same animals, with each one's street and status.",
+  "Tamanho da letra, contraste e Libras": "Text size, contrast and sign language",
+  "Libras": "Brazilian Sign Language",
+  "Ligar Libras": "Turn on Brazilian Sign Language",
+  "Desligar Libras": "Turn off Brazilian Sign Language",
+  "Ao ligar, aparece o botão de mãos no canto da tela: toque nele e depois em um texto para ver a tradução em Libras. Precisa de internet.": "When turned on, a hands button appears in the corner of the screen: tap it and then a text to see it in Brazilian Sign Language. Needs internet."
+});
+Object.assign(window.IDIOMAS_DIC.es.frases, {
+  "Ver em lista": "Ver en lista",
+  "Usa leitor de tela? A lista mostra os mesmos animais, com a rua e a situação de cada um.": "¿Usas lector de pantalla? La lista muestra los mismos animales, con la calle y la situación de cada uno.",
+  "Tamanho da letra, contraste e Libras": "Tamaño de letra, contraste y lengua de señas",
+  "Libras": "Lengua de señas brasileña",
+  "Ligar Libras": "Activar lengua de señas brasileña",
+  "Desligar Libras": "Desactivar lengua de señas brasileña",
+  "Ao ligar, aparece o botão de mãos no canto da tela: toque nele e depois em um texto para ver a tradução em Libras. Precisa de internet.": "Al activarla, aparece el botón de manos en la esquina de la pantalla: tócalo y luego un texto para verlo en lengua de señas brasileña. Necesita internet."
+});
